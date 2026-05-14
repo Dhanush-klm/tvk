@@ -158,6 +158,24 @@ export interface SignedUploadUrlResponse {
   storage_path: string
 }
 
+// ─── Broadcasts ───────────────────────────────────────────────
+
+export interface Broadcast {
+  id: string
+  title: string
+  body: string
+  category: string
+  sent_by: string
+  sent_at: string
+  channel: string
+}
+
+export interface CreateBroadcastInput {
+  title: string
+  body: string
+  category: string
+}
+
 // ─── Shared ───────────────────────────────────────────────────
 
 export interface ApiErrorBody {
