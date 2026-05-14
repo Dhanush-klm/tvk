@@ -104,6 +104,24 @@ export interface PublicStatsResponse {
   wards_covered: number
 }
 
+// ─── Complaints List ──────────────────────────────────────────
+
+export interface ComplaintsListFilters {
+  status?: ComplaintStatus
+  department?: Department
+  ward?: string
+  priority?: Priority
+  search?: string
+  page?: number
+}
+
+export interface ComplaintsListResponse {
+  complaints: Complaint[]
+  total: number
+  page: number
+  page_size: number
+}
+
 // ─── Dashboard ────────────────────────────────────────────────
 
 export interface DashboardMetrics {

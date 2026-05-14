@@ -4,6 +4,8 @@ import type {
   SubmitComplaintResponse,
   TrackComplaintResponse,
   PublicStatsResponse,
+  ComplaintsListFilters,
+  ComplaintsListResponse,
 } from '@/lib/api/types'
 import { generateTicketId, derivePriority } from './ticketing'
 import { computeSlaDeadline } from '@/lib/sla-config'
@@ -120,5 +122,42 @@ export async function getPublicStats(): Promise<PublicStatsResponse> {
     resolved_complaints: resolved ?? 0,
     avg_resolution_days,
     wards_covered,
+  }
+}
+
+const PAGE_SIZE = 20
+
+export async function listComplaints(
+  filters: ComplaintsListFilters = {},
+): Promise<ComplaintsListResponse> {
+  const supabase = createServerClient()
+  const page = filters.page ?? 1
+  const from = (page - 1) * PAGE_SIZE
+  const to = from + PAGE_SIZE - 1
+
+  let query = supabase
+    .from('complaints')
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to)
+
+  if (filters.status)     query = query.eq('status', filters.status)
+  if (filters.department) query = query.eq('department', filters.department)
+  if (filters.ward)       query = query.eq('ward', filters.ward)
+  if (filters.priority)   query = query.eq('priority', filters.priority)
+  if (filters.search) {
+    query = query.or(
+      `ticket_id.ilike.%${filters.search}%,title.ilike.%${filters.search}%,submitter_name.ilike.%${filters.search}%`,
+    )
+  }
+
+  const { data, count, error } = await query
+  if (error) throw new Error(error.message)
+
+  return {
+    complaints: data ?? [],
+    total: count ?? 0,
+    page,
+    page_size: PAGE_SIZE,
   }
 }
