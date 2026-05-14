@@ -1,14 +1,17 @@
 import Link from 'next/link'
 import { TVKLogo } from './TVKLogo'
+import { MobileMenu } from './MobileMenu'
 
 export function PublicHeader() {
   return (
-    <header className="bg-[#B71C1C] text-white px-6 py-4 shadow-md">
-      <div className="max-w-4xl mx-auto flex items-center justify-between">
+    <header className="bg-[#B71C1C] text-white shadow-md relative">
+      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link href="/">
           <TVKLogo size="md" />
         </Link>
-        <nav className="flex items-center gap-4 text-sm font-medium">
+
+        {/* Desktop nav */}
+        <nav className="hidden sm:flex items-center gap-4 text-sm font-medium">
           <Link href="/track" className="text-white hover:text-[#FFD700] transition-colors">
             Track Complaint
           </Link>
@@ -23,6 +26,11 @@ export function PublicHeader() {
             Staff Login
           </Link>
         </nav>
+
+        {/* Mobile hamburger */}
+        <div className="sm:hidden">
+          <MobileMenu />
+        </div>
       </div>
     </header>
   )

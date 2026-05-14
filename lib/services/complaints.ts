@@ -12,7 +12,7 @@ export async function submitComplaint(
   data: SubmitComplaintRequest,
 ): Promise<SubmitComplaintResponse> {
   const supabase = createServerClient()
-  const priority = derivePriority(data.department)
+  const priority = derivePriority(data.department, data.category)
   const ticket_id = generateTicketId(data.department)
   const sla_deadline = computeSlaDeadline(priority)
 
