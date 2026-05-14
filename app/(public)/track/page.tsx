@@ -2,7 +2,8 @@ import { TicketSearchForm } from '@/components/public/TicketSearchForm'
 import { StatusTimeline } from '@/components/complaints/StatusTimeline'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { trackComplaint } from '@/lib/services/complaints'
-import { MapPin, Calendar, Building2, Tag, AlertCircle } from 'lucide-react'
+import { getMediaSignedUrls } from '@/lib/services/uploads'
+import { MapPin, Calendar, Building2, Tag, AlertCircle, ImageIcon } from 'lucide-react'
 import { format, isPast } from 'date-fns'
 
 const DEPT_LABEL: Record<string, string> = {
@@ -30,6 +31,11 @@ export default async function TrackPage({ searchParams }: Props) {
 
   const complaint = ticketId ? await trackComplaint(ticketId).catch(() => null) : null
   const slaBreached = complaint ? isPast(new Date(complaint.sla_deadline)) && !['resolved', 'closed'].includes(complaint.status) : false
+
+  const mediaWithUrls = complaint?.media?.length
+    ? await getMediaSignedUrls(complaint.media)
+    : []
+  const photos = mediaWithUrls.filter((m) => ['photo', 'proof'].includes(m.type))
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
@@ -131,6 +137,33 @@ export default async function TrackPage({ searchParams }: Props) {
             <h3 className="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">Status Timeline</h3>
             <StatusTimeline history={complaint.status_history} currentStatus={complaint.status} />
           </div>
+
+          {/* Photos */}
+          {photos.length > 0 && (
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <ImageIcon className="w-4 h-4 text-gray-400" />
+                <h3 className="text-sm font-semibold text-gray-700">Photos</h3>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {photos.map((p) => (
+                  <a key={p.storage_path} href={p.url} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.url}
+                      alt="Complaint photo"
+                      className="w-full h-28 object-cover rounded-lg border border-gray-100 hover:opacity-90 transition-opacity"
+                    />
+                  </a>
+                ))}
+              </div>
+              {photos.some((p) => p.type === 'proof') && (
+                <p className="text-xs text-gray-400 mt-2">
+                  Includes officer proof of completed work
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Submitted on */}
           <p className="text-center text-xs text-gray-400">

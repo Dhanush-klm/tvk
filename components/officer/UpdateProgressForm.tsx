@@ -11,7 +11,7 @@ const OFFICER_TRANSITIONS: Record<ComplaintStatus, { value: ComplaintStatus; lab
   in_progress: [{ value: 'resolved',    label: 'Mark Resolved' }],
   escalated:   [{ value: 'in_progress', label: 'Resume Work' }],
   urgent:      [{ value: 'in_progress', label: 'Resume Work' }],
-  resolved:    [],
+  resolved:    [{ value: 'closed', label: 'Close Ticket' }],
   closed:      [],
 }
 

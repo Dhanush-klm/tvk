@@ -7,6 +7,7 @@ import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaint
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { StatusTimeline } from '@/components/complaints/StatusTimeline'
 import { UpdateProgressForm } from '@/components/officer/UpdateProgressForm'
+import { ProofUploadForm } from '@/components/officer/ProofUploadForm'
 
 const DEPT_LABEL: Record<string, string> = {
   health: 'Health', eb: 'EB', pwd: 'PWD', metro: 'Metro', corporation: 'Corporation',
@@ -147,6 +148,15 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
           </p>
           <UpdateProgressForm ticketId={complaint.ticket_id} currentStatus={complaint.status} />
         </div>
+
+        {/* Proof upload */}
+        {!['closed'].includes(complaint.status) && (
+          <div className="bg-white rounded-xl border border-gray-200 p-4">
+            <h3 className="text-sm font-semibold text-gray-700 mb-1">Upload Proof</h3>
+            <p className="text-xs text-gray-400 mb-3">Before/after photos of completed work</p>
+            <ProofUploadForm ticketId={complaint.ticket_id} />
+          </div>
+        )}
 
       </div>
     </div>

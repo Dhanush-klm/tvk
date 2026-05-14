@@ -30,6 +30,7 @@ export async function saveComplaintMedia(data: {
   complaint_id: string
   storage_path: string
   media_type: MediaType
+  uploaded_by_role?: string
 }): Promise<void> {
   const supabase = createServerClient()
 
@@ -37,8 +38,26 @@ export async function saveComplaintMedia(data: {
     complaint_id: data.complaint_id,
     type: data.media_type,
     storage_path: data.storage_path,
-    uploaded_by_role: 'citizen',
+    uploaded_by_role: data.uploaded_by_role ?? 'citizen',
   })
 
   if (error) throw new Error(error.message)
+}
+
+export async function getMediaSignedUrls(
+  items: { storage_path: string; type: string }[],
+): Promise<{ storage_path: string; type: string; url: string }[]> {
+  const supabase = createServerClient()
+
+  const results = await Promise.all(
+    items.map(async (item) => {
+      const bucket = item.type === 'proof' ? 'officer-proof' : 'complaint-media'
+      const { data } = await supabase.storage
+        .from(bucket)
+        .createSignedUrl(item.storage_path, 3600) // 1 hour
+      return { ...item, url: data?.signedUrl ?? '' }
+    }),
+  )
+
+  return results.filter((r) => r.url !== '')
 }

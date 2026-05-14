@@ -4,7 +4,7 @@ import { saveComplaintMedia } from '@/lib/services/uploads'
 import type { MediaType } from '@/lib/api/types'
 
 export async function POST(req: NextRequest) {
-  let body: { complaint_id: string; storage_path: string; media_type: MediaType }
+  let body: { complaint_id: string; storage_path: string; media_type: MediaType; uploaded_by_role?: string }
 
   try {
     body = await req.json()
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await saveComplaintMedia(body)
+    await saveComplaintMedia({ ...body, uploaded_by_role: body.uploaded_by_role })
     return NextResponse.json({ ok: true })
   } catch (err) {
     return apiError('CONFIRM_FAILED', err instanceof Error ? err.message : 'Failed to save media record', 500)
