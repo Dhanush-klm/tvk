@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { UserButton } from '@clerk/nextjs'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Menu, X,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
 
@@ -58,8 +58,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/* Footer */}
-      <div className="px-5 py-4 border-t border-[#7F1212] text-xs text-red-200">
-        TVK Makkal Sevai
+      <div className="px-3 py-4 border-t border-[#7F1212] space-y-1">
+        <Link
+          href="/"
+          prefetch={false}
+          onClick={onNavigate}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-200 hover:bg-[#7F1212] hover:text-white transition-colors"
+        >
+          <Home className="w-4 h-4 shrink-0" />
+          Public Home
+        </Link>
+        <p className="text-xs text-red-300 px-3 pb-1">TVK Makkal Sevai</p>
       </div>
     </div>
   )
@@ -125,7 +134,17 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               TVK Makkal Sevai — Staff Portal
             </h1>
           </div>
-          <UserButton />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              prefetch={false}
+              className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#B71C1C] px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            >
+              <Home className="w-4 h-4" />
+              <span className="hidden sm:inline">Public Site</span>
+            </Link>
+            <UserButton />
+          </div>
         </header>
 
         {/* Page content */}
