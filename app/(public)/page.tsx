@@ -1,5 +1,5 @@
 import { ComplaintForm } from '@/components/complaints/ComplaintForm'
-import { FileText, MapPin, Clock } from 'lucide-react'
+import { PublicStats } from '@/components/public/PublicStats'
 
 export default function HomePage() {
   return (
@@ -17,20 +17,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      {/* Stats bar */}
-      <div className="grid grid-cols-3 gap-4 mb-10">
-        {[
-          { icon: FileText, label: 'Complaints Received', value: '1,240+' },
-          { icon: Clock, label: 'Avg. Resolution', value: '5 days' },
-          { icon: MapPin, label: 'Wards Covered', value: '10' },
-        ].map(({ icon: Icon, label, value }) => (
-          <div key={label} className="bg-white rounded-xl border border-gray-200 p-4 text-center shadow-sm">
-            <Icon className="w-5 h-5 text-[#B71C1C] mx-auto mb-1" />
-            <p className="text-lg font-bold text-gray-800">{value}</p>
-            <p className="text-xs text-gray-500">{label}</p>
-          </div>
-        ))}
-      </div>
+      <PublicStats />
 
       {/* Form card */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">

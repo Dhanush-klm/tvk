@@ -9,6 +9,8 @@ interface Props {
   hasRecording: boolean
 }
 
+const MAX_RECORDING_SECONDS = 300
+
 type RecordState = 'idle' | 'recording' | 'recorded'
 
 export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
@@ -20,12 +22,14 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
   const mediaRecorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<BlobPart[]>([])
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const maxTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const audioUrl = useRef<string | null>(null)
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
+      if (maxTimerRef.current) clearTimeout(maxTimerRef.current)
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current)
     }
   }, [])
@@ -53,6 +57,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
       setState('recording')
       setSeconds(0)
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
+      maxTimerRef.current = setTimeout(() => stopRecording(), MAX_RECORDING_SECONDS * 1000)
     } catch {
       setError('Microphone access denied. Please allow microphone and try again.')
     }
@@ -60,6 +65,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
 
   function stopRecording() {
     if (timerRef.current) clearInterval(timerRef.current)
+    if (maxTimerRef.current) clearTimeout(maxTimerRef.current)
     mediaRecorder.current?.stop()
   }
 
@@ -120,7 +126,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
         <div className="flex items-center gap-4 bg-red-50 border border-red-200 rounded-md px-4 py-3">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
           <span className="text-sm font-mono text-red-700 font-semibold">{formatTime(seconds)}</span>
-          <span className="text-sm text-red-600 flex-1">Recording…</span>
+          <span className="text-sm text-red-600 flex-1">Recording… <span className="text-xs opacity-70">(max 5 min)</span></span>
           <button
             type="button"
             onClick={stopRecording}

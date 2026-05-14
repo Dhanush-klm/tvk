@@ -3,6 +3,7 @@ import type {
   SubmitComplaintRequest,
   SubmitComplaintResponse,
   TrackComplaintResponse,
+  PublicStatsResponse,
 } from './types'
 
 export const publicApi = {
@@ -17,5 +18,9 @@ export const publicApi = {
     return fetchApi<TrackComplaintResponse>(
       `/api/public/track?ticket_id=${encodeURIComponent(ticketId)}`,
     )
+  },
+
+  stats() {
+    return fetchApi<PublicStatsResponse>('/api/public/stats')
   },
 }

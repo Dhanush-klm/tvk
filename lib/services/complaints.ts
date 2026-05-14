@@ -3,6 +3,7 @@ import type {
   SubmitComplaintRequest,
   SubmitComplaintResponse,
   TrackComplaintResponse,
+  PublicStatsResponse,
 } from '@/lib/api/types'
 import { generateTicketId, derivePriority } from './ticketing'
 import { computeSlaDeadline } from '@/lib/sla-config'
@@ -79,5 +80,45 @@ export async function trackComplaint(
     ...complaint,
     status_history: history ?? [],
     media: media ?? [],
+  }
+}
+
+export async function getPublicStats(): Promise<PublicStatsResponse> {
+  const supabase = createServerClient()
+
+  const { count: total } = await supabase
+    .from('complaints')
+    .select('*', { count: 'exact', head: true })
+
+  const { count: resolved } = await supabase
+    .from('complaints')
+    .select('*', { count: 'exact', head: true })
+    .in('status', ['resolved', 'closed'])
+
+  const { data: avgRow } = await supabase
+    .from('complaints')
+    .select('created_at, resolved_at')
+    .not('resolved_at', 'is', null)
+
+  let avg_resolution_days: number | null = null
+  if (avgRow && avgRow.length > 0) {
+    const totalDays = avgRow.reduce((sum, row) => {
+      const diff = new Date(row.resolved_at).getTime() - new Date(row.created_at).getTime()
+      return sum + diff / (1000 * 60 * 60 * 24)
+    }, 0)
+    avg_resolution_days = Math.round(totalDays / avgRow.length)
+  }
+
+  const { data: wardsRow } = await supabase
+    .from('complaints')
+    .select('ward')
+
+  const wards_covered = new Set(wardsRow?.map((r) => r.ward) ?? []).size
+
+  return {
+    total_complaints: total ?? 0,
+    resolved_complaints: resolved ?? 0,
+    avg_resolution_days,
+    wards_covered,
   }
 }

@@ -95,6 +95,15 @@ export interface Complaint {
   created_at: string
 }
 
+// ─── Public Stats ─────────────────────────────────────────────
+
+export interface PublicStatsResponse {
+  total_complaints: number
+  resolved_complaints: number
+  avg_resolution_days: number | null
+  wards_covered: number
+}
+
 // ─── Upload ───────────────────────────────────────────────────
 
 export interface SignedUploadUrlRequest {
