@@ -6,6 +6,8 @@ import type {
   PublicStatsResponse,
   ComplaintsListFilters,
   ComplaintsListResponse,
+  Complaint,
+  ComplaintStatus,
 } from '@/lib/api/types'
 import { generateTicketId, derivePriority } from './ticketing'
 import { computeSlaDeadline } from '@/lib/sla-config'
@@ -123,6 +125,78 @@ export async function getPublicStats(): Promise<PublicStatsResponse> {
     avg_resolution_days,
     wards_covered,
   }
+}
+
+export async function getComplaintByTicketId(ticketId: string): Promise<Complaint | null> {
+  const supabase = createServerClient()
+  const { data, error } = await supabase
+    .from('complaints')
+    .select('*')
+    .eq('ticket_id', ticketId)
+    .single()
+  if (error || !data) return null
+  return data as Complaint
+}
+
+export async function assignOfficerToComplaint(
+  ticketId: string,
+  officerId: string,
+): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ assigned_officer_id: officerId, status: 'assigned' })
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  await supabase.from('status_history').insert({
+    complaint_id: ticketId,
+    from_status: complaint?.status ?? null,
+    to_status: 'assigned',
+    changed_by_role: 'mla_admin',
+    note: null,
+  })
+}
+
+export async function updateComplaintStatus(
+  ticketId: string,
+  newStatus: ComplaintStatus,
+  note: string | null,
+): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  const updates: Record<string, unknown> = { status: newStatus }
+  if (newStatus === 'resolved') updates.resolved_at = new Date().toISOString()
+  if (newStatus === 'escalated') updates.escalated_at = new Date().toISOString()
+
+  const { error } = await supabase
+    .from('complaints')
+    .update(updates)
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  await supabase.from('status_history').insert({
+    complaint_id: ticketId,
+    from_status: complaint?.status ?? null,
+    to_status: newStatus,
+    changed_by_role: 'mla_admin',
+    note: note || null,
+  })
 }
 
 const PAGE_SIZE = 20
