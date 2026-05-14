@@ -1,6 +1,108 @@
 import { createServerClient } from '@/lib/supabase/server'
 import type { DashboardMetrics } from '@/lib/api/types'
 
+export interface AnalyticsData {
+  total: number
+  resolved: number
+  sla_breached: number
+  avg_resolution_days: number | null
+  sla_compliance_pct: number | null
+  by_department: { department: string; total: number; resolved: number; sla_breached: number }[]
+  by_ward: { ward: string; total: number; resolved: number }[]
+  top_categories: { category: string; department: string; count: number }[]
+  monthly_trend: { month: string; submitted: number; resolved: number }[]
+}
+
+export async function getAnalyticsData(): Promise<AnalyticsData> {
+  const supabase = createServerClient()
+
+  const { data: rows } = await supabase
+    .from('complaints')
+    .select('department, category, ward, status, created_at, resolved_at, sla_deadline')
+
+  const all = rows ?? []
+  const now = new Date()
+
+  const isResolved = (s: string) => ['resolved', 'closed'].includes(s)
+  const isBreached = (row: { status: string; sla_deadline: string; resolved_at: string | null }) =>
+    new Date(row.sla_deadline) < (row.resolved_at ? new Date(row.resolved_at) : now) &&
+    !isResolved(row.status) || (row.resolved_at && new Date(row.resolved_at) > new Date(row.sla_deadline))
+
+  // Totals
+  const total    = all.length
+  const resolved = all.filter((r) => isResolved(r.status)).length
+  const sla_breached = all.filter((r) =>
+    !isResolved(r.status) && new Date(r.sla_deadline) < now
+  ).length
+
+  // Avg resolution days
+  const resolvedRows = all.filter((r) => r.resolved_at)
+  const avg_resolution_days = resolvedRows.length > 0
+    ? Math.round(resolvedRows.reduce((sum, r) => sum + (new Date(r.resolved_at!).getTime() - new Date(r.created_at).getTime()) / 86400000, 0) / resolvedRows.length)
+    : null
+
+  // SLA compliance
+  const sla_met = all.filter((r) => r.resolved_at && new Date(r.resolved_at) <= new Date(r.sla_deadline)).length
+  const sla_compliance_pct = resolved > 0 ? Math.round((sla_met / resolved) * 100) : null
+
+  // By department
+  const deptMap = new Map<string, { total: number; resolved: number; sla_breached: number }>()
+  for (const r of all) {
+    const d = deptMap.get(r.department) ?? { total: 0, resolved: 0, sla_breached: 0 }
+    d.total++
+    if (isResolved(r.status)) d.resolved++
+    if (!isResolved(r.status) && new Date(r.sla_deadline) < now) d.sla_breached++
+    deptMap.set(r.department, d)
+  }
+  const by_department = Array.from(deptMap.entries())
+    .map(([department, v]) => ({ department, ...v }))
+    .sort((a, b) => b.total - a.total)
+
+  // By ward (top 10)
+  const wardMap = new Map<string, { total: number; resolved: number }>()
+  for (const r of all) {
+    const w = wardMap.get(r.ward) ?? { total: 0, resolved: 0 }
+    w.total++
+    if (isResolved(r.status)) w.resolved++
+    wardMap.set(r.ward, w)
+  }
+  const by_ward = Array.from(wardMap.entries())
+    .map(([ward, v]) => ({ ward, ...v }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 10)
+
+  // Top categories (top 8)
+  const catMap = new Map<string, { department: string; count: number }>()
+  for (const r of all) {
+    const key = r.category
+    const c = catMap.get(key) ?? { department: r.department, count: 0 }
+    c.count++
+    catMap.set(key, c)
+  }
+  const top_categories = Array.from(catMap.entries())
+    .map(([category, v]) => ({ category, ...v }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8)
+
+  // Monthly trend (last 6 months)
+  const monthMap = new Map<string, { submitted: number; resolved: number }>()
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    monthMap.set(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, { submitted: 0, resolved: 0 })
+  }
+  for (const r of all) {
+    const key = r.created_at.slice(0, 7)
+    if (monthMap.has(key)) monthMap.get(key)!.submitted++
+    if (r.resolved_at) {
+      const rKey = r.resolved_at.slice(0, 7)
+      if (monthMap.has(rKey)) monthMap.get(rKey)!.resolved++
+    }
+  }
+  const monthly_trend = Array.from(monthMap.entries()).map(([month, v]) => ({ month, ...v }))
+
+  return { total, resolved, sla_breached, avg_resolution_days, sla_compliance_pct, by_department, by_ward, top_categories, monthly_trend }
+}
+
 const PENDING_STATUSES = ['submitted', 'assigned', 'in_progress', 'escalated', 'urgent']
 const RESOLVED_STATUSES = ['resolved', 'closed']
 
