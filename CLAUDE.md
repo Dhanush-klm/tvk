@@ -99,9 +99,9 @@ npm run lint
 
 ## Frontend Rules
 
-1. Components and pages import **only** from `@/lib/api`. Never from `lib/services`, `lib/supabase`, or any Supabase package.
+1. Client components and pages import **only** from `@/lib/api`. Never from `lib/services`, `lib/supabase`, or any Supabase package. **Exception:** Next.js server-side `page.tsx` files may call services directly to avoid unnecessary HTTP round trips (e.g. `getPublicStats()` in `app/(public)/page.tsx`).
 2. Use `<PersonaGate allowed={['mla_admin']}>` around restricted UI — on buttons and columns, not just whole pages.
-3. All user-visible strings come from `lib/i18n/en.ts` or `lib/i18n/ta.ts`. No hardcoded strings in components.
+3. i18n deferred to a later module — building in English only for now. No hardcoded Tamil strings in components yet.
 4. Public pages (`/`, `/track`, `/transparency`) require zero login.
 5. Officer and volunteer screens are mobile-first: large tap targets, one primary action visible at a time.
 6. Status badges use solid background colors only — no opacity washes.
@@ -182,152 +182,156 @@ npm run lint
 
 ## Folder Structure
 
+Legend: ✅ built | 🔜 planned
+
 ```
+middleware.ts                               ✅ Clerk auth — protects /portal/*, public routes open
+
 app/
+  layout.tsx                                ✅ Root layout — ClerkProvider + Geist fonts
+  globals.css                               ✅ TVK CSS variable overrides
+
   (public)/
-    layout.tsx                    ← TVK public layout (header + footer, no sidebar)
-    page.tsx                      ← Complaint submission form
-    track/page.tsx                ← Ticket ID lookup + status timeline
-    transparency/page.tsx         ← Public governance stats
+    layout.tsx                              ✅ Public layout — PublicHeader + TVKFooter
+    page.tsx                                ✅ Landing page — stats + ComplaintForm
+    track/page.tsx                          ✅ Ticket tracker — search + status timeline
+    transparency/page.tsx                   🔜 Public governance stats
 
   (auth)/
-    login/page.tsx
-    layout.tsx
+    layout.tsx                              ✅ Centered auth layout
+    login/page.tsx                          ✅ Clerk SignIn → redirects to /portal/dashboard
 
   (portal)/
-    layout.tsx                    ← TVK sidebar + header + persona check
-    dashboard/page.tsx
-    complaints/page.tsx
-    complaints/[id]/page.tsx
-    my-tickets/page.tsx
-    analytics/page.tsx
-    broadcasts/page.tsx
-    broadcasts/new/page.tsx
-    officers/page.tsx
-    volunteers/page.tsx
-    escalations/page.tsx
-    submit-behalf/page.tsx
-    profile/page.tsx
+    layout.tsx                              ✅ Wraps PortalShell (sidebar + header)
+    portal/
+      dashboard/page.tsx                    ✅ Placeholder → 🔜 KPI cards + charts
+      complaints/page.tsx                   🔜 Complaints list with filters
+      complaints/[id]/page.tsx              🔜 Complaint detail — assign, status, notes
+      escalations/page.tsx                  🔜 SLA-breached tickets
+      officers/page.tsx                     🔜 Add/view officers
+      volunteers/page.tsx                   🔜 Manage volunteers
+      broadcasts/page.tsx                   🔜 Broadcast list
+      broadcasts/new/page.tsx               🔜 Compose broadcast
+      analytics/page.tsx                    🔜 Charts and reports
+      my-tickets/page.tsx                   🔜 Officer: own assigned tickets
+      submit-behalf/page.tsx                🔜 Volunteer: submit on behalf
 
   api/
-    public/submit/route.ts        ← No auth
-    public/track/route.ts         ← No auth
-    public/stats/route.ts         ← No auth
-    complaints/route.ts
-    complaints/[id]/route.ts
-    complaints/[id]/assign/route.ts
-    complaints/[id]/status/route.ts
-    complaints/[id]/escalate/route.ts
-    complaints/[id]/close/route.ts
-    officers/route.ts
-    officers/[id]/route.ts
-    volunteers/route.ts
-    volunteers/[id]/route.ts
-    broadcasts/route.ts
-    broadcasts/[id]/route.ts
-    analytics/route.ts
-    notifications/route.ts
-    uploads/route.ts
-
-  layout.tsx
-  globals.css
+    public/submit/route.ts                  ✅ No auth — citizen submission
+    public/track/route.ts                   ✅ No auth — ticket lookup
+    public/stats/route.ts                   ✅ No auth — public counts
+    uploads/route.ts                        ✅ Signed upload URL
+    uploads/confirm/route.ts                ✅ Save media record after upload
+    complaints/route.ts                     🔜 List + filter complaints
+    complaints/[id]/route.ts                🔜 Single complaint detail
+    complaints/[id]/assign/route.ts         🔜 Assign officer
+    complaints/[id]/status/route.ts         🔜 Update status
+    complaints/[id]/escalate/route.ts       🔜 Escalate ticket
+    complaints/[id]/close/route.ts          🔜 Close ticket
+    officers/route.ts                       🔜 List + create officers
+    officers/[id]/route.ts                  🔜 Officer detail
+    volunteers/route.ts                     🔜 List + create volunteers
+    broadcasts/route.ts                     🔜 List + send broadcasts
+    analytics/route.ts                      🔜 Dashboard metrics
 
 components/
   layout/
-    Sidebar.tsx
-    PortalHeader.tsx
-    PublicHeader.tsx
-    NotificationBell.tsx
-    LanguageToggle.tsx
-    TVKLogo.tsx
-    TVKFooter.tsx
-    PersonaLayout.tsx
+    TVKLogo.tsx                             ✅
+    TVKFooter.tsx                           ✅
+    PublicHeader.tsx                        ✅ Desktop nav + mobile hamburger
+    MobileMenu.tsx                          ✅ Mobile nav drawer (public)
+    PortalShell.tsx                         ✅ Portal sidebar + header + mobile drawer
 
   complaints/
-    ComplaintForm.tsx
-    CategorySelector.tsx
-    MediaUploadField.tsx
-    GPSLocationField.tsx
-    VoiceRecordField.tsx
-    ComplaintList.tsx
-    ComplaintCard.tsx
-    ComplaintDetail.tsx
-    StatusTimeline.tsx
-    TicketReceipt.tsx
-    AssignOfficerModal.tsx
-    EscalateModal.tsx
-    CloseTicketForm.tsx
-    BeforeAfterPhotos.tsx
+    ComplaintForm.tsx                       ✅
+    CategorySelector.tsx                    ✅
+    GPSLocationField.tsx                    ✅ GPS capture with 300s timeout
+    MediaUploadField.tsx                    ✅
+    VoiceRecordField.tsx                    ✅ Max 300s recording
+    TicketReceipt.tsx                       ✅
+    StatusTimeline.tsx                      ✅
+    ComplaintList.tsx                       🔜
+    ComplaintCard.tsx                       🔜
+    ComplaintDetail.tsx                     🔜
+    AssignOfficerModal.tsx                  🔜
+    EscalateModal.tsx                       🔜
+    CloseTicketForm.tsx                     🔜
+    BeforeAfterPhotos.tsx                   🔜
 
   analytics/
-    DashboardKPIs.tsx
-    ComplaintsByWard.tsx
-    ComplaintsByDepartment.tsx
-    SLAViolationsChart.tsx
-    ResolutionTrendChart.tsx
-    TopProblemAreas.tsx
-    OfficerResponseTable.tsx
+    DashboardKPIs.tsx                       🔜
+    ComplaintsByWard.tsx                    🔜
+    ComplaintsByDepartment.tsx              🔜
+    SLAViolationsChart.tsx                  🔜
+    ResolutionTrendChart.tsx                🔜
+    TopProblemAreas.tsx                     🔜
+    OfficerResponseTable.tsx                🔜
 
   broadcasts/
-    BroadcastComposer.tsx
-    BroadcastList.tsx
-    BroadcastCard.tsx
+    BroadcastComposer.tsx                   🔜
+    BroadcastList.tsx                       🔜
+    BroadcastCard.tsx                       🔜
 
   officer/
-    MyTicketQueue.tsx
-    TicketCard.tsx
-    UpdateProgressForm.tsx
-    ProofUploadForm.tsx
+    MyTicketQueue.tsx                       🔜
+    TicketCard.tsx                          🔜
+    UpdateProgressForm.tsx                  🔜
+    ProofUploadForm.tsx                     🔜
 
   volunteer/
-    SubmitOnBehalfForm.tsx
-    SurveyForm.tsx
-    WorkVerificationForm.tsx
+    SubmitOnBehalfForm.tsx                  🔜
+    SurveyForm.tsx                          🔜
+    WorkVerificationForm.tsx                🔜
 
   public/
-    PublicTracker.tsx
-    TransparencyStats.tsx
-    SubmissionSuccess.tsx
+    PublicStats.tsx                         ✅ Live counts from DB
+    TicketSearchForm.tsx                    ✅ Ticket ID search input
 
   shared/
-    PersonaGate.tsx
-    StatusBadge.tsx
-    PriorityBadge.tsx
-    MapLink.tsx
-    MediaViewer.tsx
-    TicketIdBadge.tsx
+    StatusBadge.tsx                         ✅ Complaint status pill
+    PersonaGate.tsx                         🔜
+    PriorityBadge.tsx                       🔜
+    MapLink.tsx                             🔜
+    MediaViewer.tsx                         🔜
+    TicketIdBadge.tsx                       🔜
 
-  ui/                             ← Shadcn — do not modify
+  ui/                                       ← Shadcn — do not modify
 
 lib/
-  api/                            ← (see table above)
-  services/
-    complaints.ts
-    officers.ts
-    volunteers.ts
-    broadcasts.ts
-    analytics.ts
-    notifications.ts
-    uploads.ts
-    sla.ts
-    ticketing.ts
-  supabase/
-    server.ts
-    client.ts
-  i18n/
-    en.ts
-    ta.ts
-    index.ts
-  roles.ts
-  sla-config.ts
-  utils.ts
+  api/
+    client.ts                               ✅ fetchApi() — server uses VERCEL_URL fallback
+    errors.ts                               ✅ ApiError class
+    route-helpers.ts                        ✅ apiError() for route handlers
+    types.ts                                ✅ All shared types
+    index.ts                                ✅ Aggregates all namespaces
+    public.ts                               ✅ submit(), track(), stats()
+    uploads.ts                              ✅ getSignedUrl(), confirm()
+    complaints.ts                           🔜
+    officers.ts                             🔜
+    volunteers.ts                           🔜
+    broadcasts.ts                           🔜
+    analytics.ts                            🔜
+    notifications.ts                        🔜
 
-hooks/
-  useComplaints.ts
-  useMyTickets.ts
-  useAnalytics.ts
-  useNotifications.ts
-  useBroadcasts.ts
+  services/
+    complaints.ts                           ✅ submitComplaint, trackComplaint, getPublicStats
+    ticketing.ts                            ✅ generateTicketId, derivePriority (by category)
+    uploads.ts                              ✅ createSignedUploadUrl, saveComplaintMedia
+    officers.ts                             🔜
+    volunteers.ts                           🔜
+    broadcasts.ts                           🔜
+    analytics.ts                            🔜
+    notifications.ts                        🔜
+
+  supabase/
+    server.ts                               ✅ createServerClient() — service role key
+    client.ts                               ✅ supabaseClient — anon key, browser only
+
+  sla-config.ts                             ✅ SLA_HOURS thresholds + computeSlaDeadline()
+  utils.ts                                  ✅
+
+supabase/
+  schema.sql                                ✅ Full DB schema with trigger
 ```
 
 ---
@@ -353,6 +357,21 @@ submitted → assigned → in_progress → resolved → closed
 ```
 
 Every status change writes to `status_history` and triggers a notification.
+
+---
+
+## Priority Assignment (`lib/services/ticketing.ts`)
+
+Priority is derived by **category first**, department as fallback:
+
+| Priority | Categories |
+|----------|-----------|
+| urgent | Dengue/fogging, Water contamination, Ambulance delays, Loose wires, Unsafe structures, Sewage overflow |
+| high | Hospital issues, PHC staffing, Transformer issues, Voltage fluctuations, Waterlogging, Drainage, Pedestrian safety, Stray dogs, Mosquito issues |
+| medium | Power cuts, Street lights, Damaged roads, Building repairs, Traffic diversions, Garbage, Encroachments |
+| low | Medical camps, Construction nuisance, Dust/noise, Access issues, Park maintenance |
+
+MLA office can override priority from the dashboard (planned).
 
 ---
 
