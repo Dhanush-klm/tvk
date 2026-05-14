@@ -195,7 +195,7 @@ app/
     layout.tsx                              ✅ Public layout — PublicHeader + TVKFooter
     page.tsx                                ✅ Landing page — stats + ComplaintForm
     track/page.tsx                          ✅ Ticket tracker — search + status timeline
-    transparency/page.tsx                   🔜 Public governance stats
+    transparency/page.tsx                   ✅ Public governance stats — resolution rate, SLA, trends
 
   (auth)/
     layout.tsx                              ✅ Centered auth layout
@@ -286,6 +286,7 @@ components/
   public/
     PublicStats.tsx                         ✅ Live counts from DB
     TicketSearchForm.tsx                    ✅ Ticket ID search input
+    MonthlyTrendChart.tsx                   ✅ Submitted vs resolved line chart (6 months)
 
   shared/
     StatusBadge.tsx                         ✅ Complaint status pill
@@ -314,10 +315,12 @@ lib/
     notifications.ts                        🔜
 
   services/
-    complaints.ts                           ✅ submitComplaint, trackComplaint, getPublicStats
+    complaints.ts                           ✅ submitComplaint, trackComplaint, getPublicStats, listComplaints, getComplaintByTicketId, assignOfficer, updateStatus
     ticketing.ts                            ✅ generateTicketId, derivePriority (by category)
     uploads.ts                              ✅ createSignedUploadUrl, saveComplaintMedia
-    officers.ts                             🔜
+    analytics.ts                            ✅ getDashboardMetrics()
+    transparency.ts                         ✅ getTransparencyStats()
+    officers.ts                             ✅ listOfficers, createOfficer, deleteOfficer
     volunteers.ts                           🔜
     broadcasts.ts                           🔜
     analytics.ts                            🔜
