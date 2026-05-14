@@ -17,6 +17,7 @@ export function PublicHeader() {
           </Link>
           <Link
             href="/login"
+            prefetch={false}
             className="bg-[#FFD700] text-[#7F1212] px-4 py-1.5 rounded font-semibold hover:bg-yellow-300 transition-colors"
           >
             Staff Login
