@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { listOfficers } from '@/lib/services/officers'
 import { AddOfficerForm } from '@/components/officer/AddOfficerForm'
 import { OfficerList } from '@/components/officer/OfficerList'

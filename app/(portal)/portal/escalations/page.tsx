@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { getEscalatedComplaints } from '@/lib/services/escalations'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import Link from 'next/link'

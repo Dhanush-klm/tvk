@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { listBroadcasts } from '@/lib/services/broadcasts'
 import { BroadcastCard } from '@/components/broadcasts/BroadcastCard'
 import { Megaphone, Plus } from 'lucide-react'

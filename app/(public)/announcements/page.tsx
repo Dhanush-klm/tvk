@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { listBroadcasts } from '@/lib/services/broadcasts'
 import { Megaphone, Tag, Calendar } from 'lucide-react'
 import type { Broadcast } from '@/lib/api/types'

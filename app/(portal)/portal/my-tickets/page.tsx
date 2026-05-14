@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { auth } from '@clerk/nextjs/server'
 import { getOfficerByClerkId } from '@/lib/services/officers'
 import { getOfficerComplaints } from '@/lib/services/complaints'

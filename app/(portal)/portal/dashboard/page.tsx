@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { DashboardKPIs } from '@/components/analytics/DashboardKPIs'
 import { ComplaintsByDepartment } from '@/components/analytics/ComplaintsByDepartment'
 import { ComplaintsByWard } from '@/components/analytics/ComplaintsByWard'

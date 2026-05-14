@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic'
+
 import { ComplaintsFilters } from '@/components/complaints/ComplaintsFilters'
 import { ComplaintCard } from '@/components/complaints/ComplaintCard'
 import { listComplaints } from '@/lib/services/complaints'
