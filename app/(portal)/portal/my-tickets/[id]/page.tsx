@@ -1,0 +1,154 @@
+import { notFound } from 'next/navigation'
+import { auth } from '@clerk/nextjs/server'
+import Link from 'next/link'
+import { format, isPast } from 'date-fns'
+import { ChevronLeft, MapPin, Phone, User, AlertTriangle, Clock } from 'lucide-react'
+import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaints'
+import { StatusBadge } from '@/components/shared/StatusBadge'
+import { StatusTimeline } from '@/components/complaints/StatusTimeline'
+import { UpdateProgressForm } from '@/components/officer/UpdateProgressForm'
+
+const DEPT_LABEL: Record<string, string> = {
+  health: 'Health', eb: 'EB', pwd: 'PWD', metro: 'Metro', corporation: 'Corporation',
+}
+
+const PRIORITY_CLASS: Record<string, string> = {
+  urgent: 'bg-red-100 text-red-700',
+  high:   'bg-orange-100 text-orange-700',
+  medium: 'bg-yellow-100 text-yellow-800',
+  low:    'bg-gray-100 text-gray-600',
+}
+
+interface Props {
+  params: Promise<{ id: string }>
+}
+
+export default async function OfficerTicketDetailPage({ params }: Props) {
+  const { id } = await params
+  const { userId } = await auth()
+  if (!userId) return null
+
+  const [complaint, track] = await Promise.all([
+    getComplaintByTicketId(id),
+    trackComplaint(id),
+  ])
+
+  if (!complaint || !track) notFound()
+
+  const slaBreached = isPast(new Date(complaint.sla_deadline)) &&
+    !['resolved', 'closed'].includes(complaint.status)
+
+  return (
+    <div className="space-y-5 max-w-4xl">
+
+      {/* Back */}
+      <Link
+        href="/portal/my-tickets"
+        className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#B71C1C] transition-colors"
+      >
+        <ChevronLeft className="w-4 h-4" /> My Tickets
+      </Link>
+
+      {/* Header card */}
+      <div className="bg-white rounded-xl border border-gray-200 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <p className="text-xs text-gray-400 mb-1 font-medium">Ticket ID</p>
+            <p className="text-xl font-bold font-mono text-[#B71C1C]">{complaint.ticket_id}</p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${PRIORITY_CLASS[complaint.priority]}`}>
+              {complaint.priority.charAt(0).toUpperCase() + complaint.priority.slice(1)} Priority
+            </span>
+            <StatusBadge status={complaint.status} />
+          </div>
+        </div>
+
+        <h1 className="text-lg font-bold text-gray-800 mb-2">{complaint.title}</h1>
+        <p className="text-sm text-gray-600 leading-relaxed mb-4">{complaint.description}</p>
+
+        {/* SLA warning */}
+        {slaBreached && (
+          <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4 text-sm text-red-700">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            SLA deadline was {format(new Date(complaint.sla_deadline), 'd MMM yyyy')} — this ticket is overdue
+          </div>
+        )}
+
+        {/* Meta */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">Department</p>
+            <p className="font-medium text-gray-700">{DEPT_LABEL[complaint.department]}</p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">Category</p>
+            <p className="font-medium text-gray-700">{complaint.category}</p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">Ward</p>
+            <p className="font-medium text-gray-700">{complaint.ward}</p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">Submitted</p>
+            <p className="font-medium text-gray-700">{format(new Date(complaint.created_at), 'd MMM yyyy')}</p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">SLA Deadline</p>
+            <p className={`font-medium flex items-center gap-1 ${slaBreached ? 'text-red-600' : 'text-gray-700'}`}>
+              {slaBreached && <Clock className="w-3.5 h-3.5" />}
+              {format(new Date(complaint.sla_deadline), 'd MMM yyyy')}
+            </p>
+          </div>
+          {complaint.resolved_at && (
+            <div>
+              <p className="text-xs text-gray-400 mb-0.5">Resolved</p>
+              <p className="font-medium text-gray-700">{format(new Date(complaint.resolved_at), 'd MMM yyyy')}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Submitter */}
+        <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4 text-sm text-gray-600">
+          <span className="flex items-center gap-1.5"><User className="w-4 h-4 text-gray-400" />{complaint.submitter_name}</span>
+          <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-gray-400" />{complaint.submitter_phone}</span>
+          {(complaint.location_text || complaint.gps_lat) && (
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-gray-400" />
+              {complaint.gps_lat ? (
+                <a
+                  href={`https://maps.google.com/?q=${complaint.gps_lat},${complaint.gps_lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 underline"
+                >
+                  View on map
+                </a>
+              ) : complaint.location_text}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Timeline + Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        {/* Timeline */}
+        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
+          <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-5">Status Timeline</h3>
+          <StatusTimeline history={track.status_history} currentStatus={complaint.status} />
+        </div>
+
+        {/* Update progress */}
+        <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <h3 className="text-sm font-semibold text-gray-700 mb-1">Update Progress</h3>
+          <p className="text-xs text-gray-400 mb-3">
+            Current: <span className="font-semibold text-gray-600">{complaint.status.replace('_', ' ')}</span>
+          </p>
+          <UpdateProgressForm ticketId={complaint.ticket_id} currentStatus={complaint.status} />
+        </div>
+
+      </div>
+    </div>
+  )
+}

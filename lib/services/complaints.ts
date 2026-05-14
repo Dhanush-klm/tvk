@@ -199,6 +199,50 @@ export async function updateComplaintStatus(
   })
 }
 
+export async function getOfficerComplaints(officerId: string): Promise<Complaint[]> {
+  const supabase = createServerClient()
+  const { data, error } = await supabase
+    .from('complaints')
+    .select('*')
+    .eq('assigned_officer_id', officerId)
+    .not('status', 'in', '("closed")')
+    .order('sla_deadline', { ascending: true })
+  if (error) throw new Error(error.message)
+  return (data ?? []) as Complaint[]
+}
+
+export async function updateComplaintStatusAsOfficer(
+  ticketId: string,
+  newStatus: ComplaintStatus,
+  note: string | null,
+): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  const updates: Record<string, unknown> = { status: newStatus }
+  if (newStatus === 'resolved') updates.resolved_at = new Date().toISOString()
+
+  const { error } = await supabase
+    .from('complaints')
+    .update(updates)
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  await supabase.from('status_history').insert({
+    complaint_id: ticketId,
+    from_status: complaint?.status ?? null,
+    to_status: newStatus,
+    changed_by_role: 'officer',
+    note: note || null,
+  })
+}
+
 const PAGE_SIZE = 20
 
 export async function listComplaints(

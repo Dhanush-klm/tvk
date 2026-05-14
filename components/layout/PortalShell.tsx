@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { UserButton } from '@clerk/nextjs'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, Menu, X,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, Menu, X,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
 
@@ -17,6 +17,7 @@ const NAV = [
   { label: 'Officers',    href: '/portal/officers',    icon: Users },
   { label: 'Volunteers',  href: '/portal/volunteers',  icon: UserCheck },
   { label: 'Broadcasts',  href: '/portal/broadcasts',  icon: Megaphone },
+  { label: 'My Tickets',  href: '/portal/my-tickets',  icon: ClipboardList },
   { label: 'Analytics',   href: '/portal/analytics',   icon: BarChart2 },
 ]
 

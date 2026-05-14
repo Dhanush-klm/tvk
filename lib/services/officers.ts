@@ -53,3 +53,14 @@ export async function deleteOfficer(id: string): Promise<void> {
   const { error } = await supabase.from('officers').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
+
+export async function getOfficerByClerkId(clerkUserId: string): Promise<Officer | null> {
+  const supabase = createServerClient()
+  const { data, error } = await supabase
+    .from('officers')
+    .select('id, name, department, phone, email')
+    .eq('clerk_user_id', clerkUserId)
+    .single()
+  if (error || !data) return null
+  return data
+}
