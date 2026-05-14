@@ -2,9 +2,10 @@
 
 create table if not exists officers (
   id              uuid primary key default gen_random_uuid(),
-  clerk_user_id   text unique not null,
+  clerk_user_id   text unique,
   name            text not null,
   phone           text,
+  email           text,
   department      text not null,
   created_at      timestamptz not null default now()
 );
@@ -13,9 +14,10 @@ create table if not exists officers (
 
 create table if not exists volunteers (
   id              uuid primary key default gen_random_uuid(),
-  clerk_user_id   text unique not null,
+  clerk_user_id   text unique,
   name            text not null,
   phone           text,
+  email           text,
   ward            text not null,
   created_at      timestamptz not null default now()
 );
