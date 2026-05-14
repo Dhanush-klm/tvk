@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic'
+export const revalidate = 60 // revalidate every 60 seconds
 
 import { listBroadcasts } from '@/lib/services/broadcasts'
 import { Megaphone, Tag, Calendar } from 'lucide-react'
