@@ -8,6 +8,13 @@ export interface Officer {
   email: string | null
 }
 
+export interface CreateOfficerInput {
+  name: string
+  department: string
+  phone?: string
+  email?: string
+}
+
 export async function listOfficers(department?: string): Promise<Officer[]> {
   const supabase = createServerClient()
 
@@ -21,4 +28,28 @@ export async function listOfficers(department?: string): Promise<Officer[]> {
   const { data, error } = await query
   if (error) throw new Error(error.message)
   return data ?? []
+}
+
+export async function createOfficer(input: CreateOfficerInput): Promise<Officer> {
+  const supabase = createServerClient()
+
+  const { data, error } = await supabase
+    .from('officers')
+    .insert({
+      name: input.name,
+      department: input.department,
+      phone: input.phone || null,
+      email: input.email || null,
+    })
+    .select('id, name, department, phone, email')
+    .single()
+
+  if (error) throw new Error(error.message)
+  return data
+}
+
+export async function deleteOfficer(id: string): Promise<void> {
+  const supabase = createServerClient()
+  const { error } = await supabase.from('officers').delete().eq('id', id)
+  if (error) throw new Error(error.message)
 }
