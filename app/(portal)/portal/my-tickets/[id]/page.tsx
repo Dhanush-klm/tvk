@@ -107,6 +107,12 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
               <p className="font-medium text-gray-700">{format(new Date(complaint.resolved_at), 'd MMM yyyy')}</p>
             </div>
           )}
+          {complaint.assigned_officer_name && (
+            <div>
+              <p className="text-xs text-gray-400 mb-0.5">Assigned Officer</p>
+              <p className="font-medium text-gray-700">{complaint.assigned_officer_name}</p>
+            </div>
+          )}
         </div>
 
         {/* Submitter */}

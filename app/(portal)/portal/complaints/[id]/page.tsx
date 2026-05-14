@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { format, isPast } from 'date-fns'
-import { ChevronLeft, MapPin, Phone, User, AlertTriangle, Calendar } from 'lucide-react'
+import { ChevronLeft, MapPin, Phone, User, AlertTriangle, UserCheck } from 'lucide-react'
 import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaints'
 import { listOfficers } from '@/lib/services/officers'
 import { StatusBadge } from '@/components/shared/StatusBadge'
@@ -98,6 +98,27 @@ export default async function ComplaintDetailPage({ params }: Props) {
               <p className="font-medium text-gray-700">{format(new Date(complaint.resolved_at), 'd MMM yyyy')}</p>
             </div>
           )}
+          {complaint.assigned_officer_name && (
+            <div className="col-span-2 sm:col-span-3">
+              <p className="text-xs text-gray-400 mb-0.5">Assigned Officer</p>
+              <p className="font-medium text-gray-700 flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-gray-400" />
+                {complaint.assigned_officer_name}
+                {complaint.assigned_officer_dept && (
+                  <span className="text-xs text-gray-400 font-normal">— {complaint.assigned_officer_dept}</span>
+                )}
+              </p>
+            </div>
+          )}
+          {complaint.resolved_at && complaint.assigned_officer_name && (
+            <div className="col-span-2 sm:col-span-3">
+              <p className="text-xs text-gray-400 mb-0.5">Resolved by</p>
+              <p className="font-medium text-green-700 flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-green-400" />
+                {complaint.assigned_officer_name}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Submitter */}
@@ -141,6 +162,7 @@ export default async function ComplaintDetailPage({ params }: Props) {
               ticketId={complaint.ticket_id}
               officers={officers}
               currentOfficerId={complaint.assigned_officer_id}
+              currentOfficerName={complaint.assigned_officer_name}
             />
           </div>
 

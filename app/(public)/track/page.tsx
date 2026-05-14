@@ -35,7 +35,7 @@ export default async function TrackPage({ searchParams }: Props) {
   const mediaWithUrls = complaint?.media?.length
     ? await getMediaSignedUrls(complaint.media)
     : []
-  const photos = mediaWithUrls.filter((m) => ['photo', 'proof'].includes(m.type))
+  const photos = mediaWithUrls.filter((m) => ['photo', 'before', 'proof'].includes(m.type))
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
@@ -141,26 +141,54 @@ export default async function TrackPage({ searchParams }: Props) {
           {/* Photos */}
           {photos.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-4">
                 <ImageIcon className="w-4 h-4 text-gray-400" />
                 <h3 className="text-sm font-semibold text-gray-700">Photos</h3>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {photos.map((p) => (
-                  <a key={p.storage_path} href={p.url} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.url}
-                      alt="Complaint photo"
-                      className="w-full h-28 object-cover rounded-lg border border-gray-100 hover:opacity-90 transition-opacity"
-                    />
-                  </a>
-                ))}
-              </div>
-              {photos.some((p) => p.type === 'proof') && (
-                <p className="text-xs text-gray-400 mt-2">
-                  Includes officer proof of completed work
-                </p>
+
+              {/* Citizen photos */}
+              {photos.filter((p) => p.type === 'photo').length > 0 && (
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Submitted by citizen</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {photos.filter((p) => p.type === 'photo').map((p) => (
+                      <a key={p.storage_path} href={p.url} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.url} alt="Complaint photo" className="w-full h-28 object-cover rounded-lg border border-gray-100 hover:opacity-90 transition-opacity" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Before photos */}
+              {photos.filter((p) => p.type === 'before').length > 0 && (
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-blue-500 uppercase tracking-wide mb-2">Before work</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {photos.filter((p) => p.type === 'before').map((p) => (
+                      <a key={p.storage_path} href={p.url} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.url} alt="Before photo" className="w-full h-28 object-cover rounded-lg border border-blue-100 hover:opacity-90 transition-opacity" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* After / proof photos */}
+              {photos.filter((p) => p.type === 'proof').length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-green-600 uppercase tracking-wide mb-2">After work — officer proof</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {photos.filter((p) => p.type === 'proof').map((p) => (
+                      <a key={p.storage_path} href={p.url} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.url} alt="Officer proof photo" className="w-full h-28 object-cover rounded-lg border border-green-100 hover:opacity-90 transition-opacity" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           )}

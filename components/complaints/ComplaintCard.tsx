@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { formatDistanceToNow, isPast } from 'date-fns'
-import { MapPin, Clock, AlertTriangle } from 'lucide-react'
+import { MapPin, Clock, AlertTriangle, UserCheck } from 'lucide-react'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import type { Complaint } from '@/lib/api/types'
 
@@ -65,6 +65,14 @@ export function ComplaintCard({ complaint }: Props) {
 
       {/* Submitter */}
       <p className="text-xs text-gray-400 mt-1.5">{complaint.submitter_name} · {complaint.submitter_phone}</p>
+
+      {/* Assigned officer */}
+      {complaint.assigned_officer_name && (
+        <p className="text-xs text-blue-600 mt-1 flex items-center gap-1">
+          <UserCheck className="w-3 h-3" />
+          {complaint.assigned_officer_name}
+        </p>
+      )}
     </Link>
   )
 }

@@ -2,10 +2,11 @@ import { createServerClient } from '@/lib/supabase/server'
 import type { SignedUploadUrlRequest, SignedUploadUrlResponse, MediaType } from '@/lib/api/types'
 
 const BUCKET: Record<string, string> = {
-  photo: 'complaint-media',
-  video: 'complaint-media',
-  voice: 'complaint-media',
-  proof: 'officer-proof',
+  photo:   'complaint-media',
+  video:   'complaint-media',
+  voice:   'complaint-media',
+  before:  'officer-proof',
+  proof:   'officer-proof',
 }
 
 export async function createSignedUploadUrl(
@@ -51,7 +52,7 @@ export async function getMediaSignedUrls(
 
   const results = await Promise.all(
     items.map(async (item) => {
-      const bucket = item.type === 'proof' ? 'officer-proof' : 'complaint-media'
+      const bucket = ['proof', 'before'].includes(item.type) ? 'officer-proof' : 'complaint-media'
       const { data } = await supabase.storage
         .from(bucket)
         .createSignedUrl(item.storage_path, 3600) // 1 hour

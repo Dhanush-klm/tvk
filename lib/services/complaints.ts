@@ -131,11 +131,19 @@ export async function getComplaintByTicketId(ticketId: string): Promise<Complain
   const supabase = createServerClient()
   const { data, error } = await supabase
     .from('complaints')
-    .select('*')
+    .select('*, officers(name, department)')
     .eq('ticket_id', ticketId)
     .single()
   if (error || !data) return null
-  return data as Complaint
+
+  const { officers: officerRow, ...rest } = data as typeof data & {
+    officers: { name: string; department: string } | null
+  }
+  return {
+    ...rest,
+    assigned_officer_name: officerRow?.name ?? null,
+    assigned_officer_dept: officerRow?.department ?? null,
+  } as Complaint
 }
 
 export async function assignOfficerToComplaint(
@@ -203,12 +211,22 @@ export async function getOfficerComplaints(officerId: string): Promise<Complaint
   const supabase = createServerClient()
   const { data, error } = await supabase
     .from('complaints')
-    .select('*')
+    .select('*, officers(name, department)')
     .eq('assigned_officer_id', officerId)
     .not('status', 'in', '("closed")')
     .order('sla_deadline', { ascending: true })
   if (error) throw new Error(error.message)
-  return (data ?? []) as Complaint[]
+
+  return (data ?? []).map((row) => {
+    const { officers: officerRow, ...rest } = row as typeof row & {
+      officers: { name: string; department: string } | null
+    }
+    return {
+      ...rest,
+      assigned_officer_name: officerRow?.name ?? null,
+      assigned_officer_dept: officerRow?.department ?? null,
+    } as Complaint
+  })
 }
 
 export async function updateComplaintStatusAsOfficer(
@@ -255,7 +273,7 @@ export async function listComplaints(
 
   let query = supabase
     .from('complaints')
-    .select('*', { count: 'exact' })
+    .select('*, officers(name, department)', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(from, to)
 
@@ -272,8 +290,19 @@ export async function listComplaints(
   const { data, count, error } = await query
   if (error) throw new Error(error.message)
 
+  const complaints = (data ?? []).map((row) => {
+    const { officers: officerRow, ...rest } = row as typeof row & {
+      officers: { name: string; department: string } | null
+    }
+    return {
+      ...rest,
+      assigned_officer_name: officerRow?.name ?? null,
+      assigned_officer_dept: officerRow?.department ?? null,
+    } as Complaint
+  })
+
   return {
-    complaints: data ?? [],
+    complaints,
     total: count ?? 0,
     page,
     page_size: PAGE_SIZE,

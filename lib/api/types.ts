@@ -16,7 +16,7 @@ export type ComplaintStatus =
   | 'resolved'
   | 'closed'
 
-export type MediaType = 'photo' | 'video' | 'voice' | 'proof'
+export type MediaType = 'photo' | 'video' | 'voice' | 'before' | 'proof'
 
 // ─── Complaint ───────────────────────────────────────────────
 
@@ -89,6 +89,8 @@ export interface Complaint {
   gps_lat: number | null
   gps_lng: number | null
   assigned_officer_id: string | null
+  assigned_officer_name: string | null
+  assigned_officer_dept: string | null
   sla_deadline: string
   escalated_at: string | null
   resolved_at: string | null
