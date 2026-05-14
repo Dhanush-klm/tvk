@@ -104,6 +104,28 @@ export interface PublicStatsResponse {
   wards_covered: number
 }
 
+// ─── Dashboard ────────────────────────────────────────────────
+
+export interface DashboardMetrics {
+  total: number
+  pending: number
+  resolved: number
+  sla_breached: number
+  by_department: { department: Department; count: number }[]
+  by_ward: { ward: string; count: number }[]
+  recent: RecentComplaint[]
+}
+
+export interface RecentComplaint {
+  ticket_id: string
+  title: string
+  department: Department
+  ward: string
+  status: ComplaintStatus
+  priority: Priority
+  created_at: string
+}
+
 // ─── Upload ───────────────────────────────────────────────────
 
 export interface SignedUploadUrlRequest {
