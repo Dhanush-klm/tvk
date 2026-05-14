@@ -64,3 +64,35 @@ export async function getOfficerByClerkId(clerkUserId: string): Promise<Officer 
   if (error || !data) return null
   return data
 }
+
+// Resolves officer for a signed-in user. If clerk_user_id is not yet linked,
+// matches by email and sets it automatically — no webhook needed.
+export async function resolveOfficerForUser(
+  clerkUserId: string,
+  email: string,
+): Promise<Officer | null> {
+  const supabase = createServerClient()
+
+  // Fast path — already linked
+  const { data: byId } = await supabase
+    .from('officers')
+    .select('id, name, department, phone, email')
+    .eq('clerk_user_id', clerkUserId)
+    .single()
+  if (byId) return byId
+
+  // Fallback — match by email and auto-link
+  const { data: byEmail } = await supabase
+    .from('officers')
+    .select('id, name, department, phone, email')
+    .eq('email', email)
+    .single()
+  if (!byEmail) return null
+
+  await supabase
+    .from('officers')
+    .update({ clerk_user_id: clerkUserId })
+    .eq('id', byEmail.id)
+
+  return byEmail
+}

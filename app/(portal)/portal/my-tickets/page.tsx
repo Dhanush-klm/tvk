@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
-import { auth } from '@clerk/nextjs/server'
-import { getOfficerByClerkId } from '@/lib/services/officers'
+import { currentUser } from '@clerk/nextjs/server'
+import { resolveOfficerForUser } from '@/lib/services/officers'
 import { getOfficerComplaints } from '@/lib/services/complaints'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { ClipboardList, Clock, MapPin, AlertTriangle } from 'lucide-react'
@@ -20,10 +20,11 @@ const DEPT_LABEL: Record<string, string> = {
 }
 
 export default async function MyTicketsPage() {
-  const { userId } = await auth()
-  if (!userId) return null
+  const user = await currentUser()
+  if (!user) return null
 
-  const officer = await getOfficerByClerkId(userId)
+  const email = user.emailAddresses[0]?.emailAddress ?? ''
+  const officer = await resolveOfficerForUser(user.id, email)
 
   if (!officer) {
     return (
