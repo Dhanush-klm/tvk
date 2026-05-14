@@ -15,6 +15,9 @@ export function PublicHeader() {
           <Link href="/track" className="text-white hover:text-[#FFD700] transition-colors">
             Track Complaint
           </Link>
+          <Link href="/announcements" className="text-white hover:text-[#FFD700] transition-colors">
+            Announcements
+          </Link>
           <Link href="/transparency" className="text-white hover:text-[#FFD700] transition-colors">
             Progress
           </Link>

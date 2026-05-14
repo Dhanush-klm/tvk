@@ -28,6 +28,13 @@ export function MobileMenu() {
               Track Complaint
             </Link>
             <Link
+              href="/announcements"
+              onClick={() => setOpen(false)}
+              className="py-3 text-sm font-medium text-white hover:text-[#FFD700] border-b border-[#7F1212] transition-colors"
+            >
+              Announcements
+            </Link>
+            <Link
               href="/transparency"
               onClick={() => setOpen(false)}
               className="py-3 text-sm font-medium text-white hover:text-[#FFD700] border-b border-[#7F1212] transition-colors"
