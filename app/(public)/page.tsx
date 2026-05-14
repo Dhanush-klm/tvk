@@ -1,7 +1,21 @@
 import { ComplaintForm } from '@/components/complaints/ComplaintForm'
 import { PublicStats } from '@/components/public/PublicStats'
+import { getPublicStats } from '@/lib/services/complaints'
 
-export default function HomePage() {
+export default async function HomePage() {
+  let stats = {
+    total_complaints: 0,
+    resolved_complaints: 0,
+    avg_resolution_days: null as number | null,
+    wards_covered: 0,
+  }
+
+  try {
+    stats = await getPublicStats()
+  } catch {
+    // show zeros on error
+  }
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       {/* Hero */}
@@ -17,7 +31,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      <PublicStats />
+      <PublicStats stats={stats} />
 
       {/* Form card */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">

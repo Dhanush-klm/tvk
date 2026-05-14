@@ -1,20 +1,11 @@
 import { FileText, Clock, MapPin, CheckCircle } from 'lucide-react'
-import { publicApi } from '@/lib/api'
+import type { PublicStatsResponse } from '@/lib/api/types'
 
-export async function PublicStats() {
-  let stats = {
-    total_complaints: 0,
-    resolved_complaints: 0,
-    avg_resolution_days: null as number | null,
-    wards_covered: 0,
-  }
+interface Props {
+  stats: PublicStatsResponse
+}
 
-  try {
-    stats = await publicApi.stats()
-  } catch {
-    // show zeros on error
-  }
-
+export function PublicStats({ stats }: Props) {
   const items = [
     {
       icon: FileText,
