@@ -28,9 +28,9 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
     try {
       const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
         navigator.geolocation.getCurrentPosition(resolve, reject, {
-          timeout: 15000,
-          enableHighAccuracy: true,
-          maximumAge: 0,
+          timeout: 300000,
+          enableHighAccuracy: false,
+          maximumAge: 60000,
         }),
       )
       onGpsCapture(pos.coords.latitude, pos.coords.longitude)
