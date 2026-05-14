@@ -1,0 +1,119 @@
+export type Department =
+  | 'health'
+  | 'eb'
+  | 'pwd'
+  | 'metro'
+  | 'corporation'
+
+export type Priority = 'urgent' | 'high' | 'medium' | 'low'
+
+export type ComplaintStatus =
+  | 'submitted'
+  | 'assigned'
+  | 'in_progress'
+  | 'escalated'
+  | 'urgent'
+  | 'resolved'
+  | 'closed'
+
+export type MediaType = 'photo' | 'video' | 'voice' | 'proof'
+
+// ─── Complaint ───────────────────────────────────────────────
+
+export interface SubmitComplaintRequest {
+  submitter_name: string
+  submitter_phone: string
+  ward: string
+  department: Department
+  category: string
+  title: string
+  description: string
+  location_text?: string
+  gps_lat?: number
+  gps_lng?: number
+  language: 'en' | 'ta'
+}
+
+export interface SubmitComplaintResponse {
+  ticket_id: string
+  id: string
+  sla_deadline: string
+  priority: Priority
+}
+
+export interface TrackComplaintResponse {
+  ticket_id: string
+  title: string
+  department: Department
+  category: string
+  ward: string
+  status: ComplaintStatus
+  priority: Priority
+  created_at: string
+  sla_deadline: string
+  resolved_at: string | null
+  location_text: string | null
+  gps_lat: number | null
+  gps_lng: number | null
+  status_history: StatusHistoryEntry[]
+  media: ComplaintMediaItem[]
+}
+
+export interface StatusHistoryEntry {
+  status: ComplaintStatus
+  note: string | null
+  changed_at: string
+  changed_by_role: string
+}
+
+export interface ComplaintMediaItem {
+  type: MediaType
+  storage_path: string
+  uploaded_at: string
+}
+
+export interface Complaint {
+  id: string
+  ticket_id: string
+  title: string
+  description: string
+  department: Department
+  category: string
+  ward: string
+  priority: Priority
+  status: ComplaintStatus
+  language: 'en' | 'ta'
+  submitter_name: string
+  submitter_phone: string
+  location_text: string | null
+  gps_lat: number | null
+  gps_lng: number | null
+  assigned_officer_id: string | null
+  sla_deadline: string
+  escalated_at: string | null
+  resolved_at: string | null
+  created_at: string
+}
+
+// ─── Upload ───────────────────────────────────────────────────
+
+export interface SignedUploadUrlRequest {
+  complaint_id: string
+  file_name: string
+  media_type: MediaType
+  content_type: string
+}
+
+export interface SignedUploadUrlResponse {
+  upload_url: string
+  storage_path: string
+}
+
+// ─── Shared ───────────────────────────────────────────────────
+
+export interface ApiErrorBody {
+  error: {
+    code: string
+    message: string
+  }
+}
