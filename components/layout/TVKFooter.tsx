@@ -9,6 +9,9 @@ export async function TVKFooter() {
         <p className="font-medium">{t('tagline')}</p>
         <p className="text-[#FFD700] font-medium">{t('tamil')}</p>
       </div>
+      <div className="max-w-4xl mx-auto mt-2 text-center">
+        <p className="text-xs text-red-200">Powered by <span className="font-semibold text-white">PxlBrain</span></p>
+      </div>
     </footer>
   )
 }
