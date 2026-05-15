@@ -170,12 +170,13 @@ export async function assignOfficerToComplaint(
 
   if (error) throw new Error(error.message)
 
+  const isReassign = complaint?.status === 'assigned'
   await supabase.from('status_history').insert({
     complaint_id: ticketId,
     from_status: complaint?.status ?? null,
     to_status: 'assigned',
     changed_by_role: 'mla_admin',
-    note: null,
+    note: isReassign ? 'Officer reassigned' : null,
   })
 }
 

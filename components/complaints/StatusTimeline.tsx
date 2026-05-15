@@ -1,6 +1,6 @@
 import { CheckCircle, Circle } from 'lucide-react'
 import type { StatusHistoryEntry, ComplaintStatus } from '@/lib/api/types'
-import { format } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 
 const STATUS_LABEL: Record<ComplaintStatus, string> = {
   submitted:   'Complaint Submitted',
@@ -55,7 +55,7 @@ export function StatusTimeline({ history, currentStatus }: Props) {
                 {STATUS_LABEL[entry.status] ?? entry.status}
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
-                {format(new Date(entry.changed_at), 'd MMM yyyy, h:mm a')}
+                {formatIST(entry.changed_at, true)}
                 {' · '}
                 {ROLE_LABEL[entry.changed_by_role] ?? entry.changed_by_role}
               </p>
