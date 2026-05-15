@@ -32,8 +32,8 @@ export function VolunteerList({ volunteers }: { volunteers: Volunteer[] }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="text-sm font-semibold text-gray-800">{v.name}</p>
-                {v.clerk_user_id && (
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-medium">Linked</span>
+                {v.user_id && (
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-medium">Active</span>
                 )}
               </div>
               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">

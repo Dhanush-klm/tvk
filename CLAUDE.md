@@ -33,6 +33,7 @@ publicly by ticket ID — no account needed.
 | Styling   | Tailwind CSS v4 + Shadcn UI (TVK theme) |
 | Icons     | Lucide React                            |
 | Backend   | Supabase (PostgreSQL + Auth + Storage)  |
+| Auth      | Supabase Auth — email/password, `@supabase/ssr` for cookie sessions |
 | Charts    | Recharts                                |
 | Dates     | date-fns                                |
 | i18n      | next-intl (Tamil + English)             |
@@ -48,12 +49,32 @@ npm run lint
 
 ## Personas & Access
 
-| Persona     | Who                      | Login                               |
-|-------------|--------------------------|-------------------------------------|
-| `citizen`   | General public           | None — ticket ID only               |
-| `mla_admin` | MLA office staff         | Full access                         |
-| `officer`   | Government dept officer  | Own assigned tickets only           |
-| `volunteer` | Party booth worker       | Submit on behalf, surveys, verify   |
+| Persona     | Who                      | Login                               | Created by              |
+|-------------|--------------------------|-------------------------------------|-------------------------|
+| `citizen`   | General public           | None — ticket ID only               | Self (public form)      |
+| `mla_admin` | MLA office staff         | Full access                         | Manual seed / dashboard |
+| `officer`   | Government dept officer  | Own assigned tickets only           | MLA admin via Officers page |
+| `volunteer` | Party booth worker       | Submit on behalf, surveys, verify   | MLA admin via Volunteers page |
+
+### Persona provisioning (Supabase Auth)
+
+- All staff accounts (mla_admin, officer, volunteer) are created by the MLA admin — **no self-signup**.
+- When MLA admin adds an officer or volunteer via the portal:
+  1. `supabase.auth.admin.createUser()` creates a row in `auth.users` with `user_metadata.role = 'officer'|'volunteer'`.
+  2. The returned UUID is immediately saved as `user_id` in the `officers` or `volunteers` table.
+  3. The account is active instantly — no email verification needed.
+- MLA admin accounts are provisioned manually via the Supabase dashboard or a seed script and have a row in `mla_admins`.
+- Deleting an officer/volunteer from the portal also deletes their `auth.users` row.
+
+### Role enforcement
+
+- `middleware.ts` reads the Supabase session JWT on every request.
+- `user.user_metadata.role` determines access:
+  - `mla_admin` → full portal access, lands on `/portal/dashboard`
+  - `officer` → restricted to `/portal/my-tickets/**`, redirected if they try to access other portal routes
+  - `volunteer` → restricted to `/portal/submit-behalf`, redirected if they try to access other portal routes
+- Unauthenticated users hitting any `/portal/**` route are redirected to `/login`.
+- Already signed-in users hitting `/login` are redirected to their role home.
 
 | Screen            | citizen    | mla_admin | officer | volunteer |
 |-------------------|------------|-----------|---------|-----------|
@@ -113,11 +134,12 @@ npm run lint
 ## Backend Rules
 
 1. `lib/services/*.ts` files are the **only** place Supabase is called.
-2. Services are **never** imported anywhere except inside `app/api/**/route.ts`.
+2. Services are **never** imported anywhere except inside `app/api/**/route.ts` and server-side `page.tsx` files.
 3. `lib/supabase/server.ts` is **never** imported anywhere except inside `lib/services/`.
 4. Every service function returns typed data or throws — never returns raw Supabase responses.
 5. Ticket ID generation lives in `lib/services/ticketing.ts`. Format: `TVK-{DEPT}-{YYYY}-{000000}`.
 6. SLA deadlines are computed in `lib/services/sla.ts` using thresholds from `lib/sla-config.ts`.
+7. **Auth pattern**: server components and actions call `getCurrentUser()` from `lib/services/auth` to get the current user. Never call Clerk helpers — they are fully removed.
 
 ---
 
@@ -185,10 +207,10 @@ npm run lint
 Legend: ✅ built | 🔜 planned
 
 ```
-middleware.ts                               ✅ Clerk auth — protects /portal/*, public routes open
+middleware.ts                               ✅ Supabase Auth — protects /portal/*, role-based routing, public routes open
 
 app/
-  layout.tsx                                ✅ Root layout — ClerkProvider + Geist fonts
+  layout.tsx                                ✅ Root layout — Geist fonts (no auth provider needed)
   globals.css                               ✅ TVK CSS variable overrides
 
   (public)/
@@ -199,7 +221,7 @@ app/
 
   (auth)/
     layout.tsx                              ✅ Centered auth layout
-    login/page.tsx                          ✅ Clerk SignIn → redirects to /portal/dashboard
+    login/page.tsx                          ✅ Custom email+password form → role-based redirect after login
 
   (portal)/
     layout.tsx                              ✅ Wraps PortalShell (sidebar + header)
@@ -327,8 +349,11 @@ lib/
     notifications.ts                        🔜
 
   supabase/
-    server.ts                               ✅ createServerClient() — service role key
-    client.ts                               ✅ supabaseClient — anon key, browser only
+    server.ts                               ✅ createServerClient() — service role key | createSessionClient() — cookie-based session reads
+    client.ts                               ✅ createClient() — browser client via @supabase/ssr
+
+  services/
+    auth.ts                                 ✅ getCurrentUser() — reads session, returns AppUser { id, email, role }
 
   sla-config.ts                             ✅ SLA_HOURS thresholds + computeSlaDeadline()
   utils.ts                                  ✅

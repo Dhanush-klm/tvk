@@ -1,24 +1,79 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
-const isPublicRoute = createRouteMatcher([
-  '/',
-  '/track(.*)',
-  '/transparency(.*)',
-  '/announcements(.*)',
-  '/login(.*)',
-  '/api/public/(.*)',
-  '/api/webhooks/(.*)',
-])
+const PUBLIC_PATHS = ['/', '/track', '/transparency', '/announcements', '/login']
+const PUBLIC_PREFIXES = ['/api/public/', '/api/auth/', '/_next/', '/favicon']
 
-export default clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req)) {
-    await auth.protect()
+function isPublic(pathname: string) {
+  if (PUBLIC_PATHS.includes(pathname)) return true
+  return PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  let response = NextResponse.next({ request })
+
+  // Refresh session cookies on every request (keeps JWT alive)
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          response = NextResponse.next({ request })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          )
+        },
+      },
+    },
+  )
+
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // Public routes — no auth needed
+  if (isPublic(pathname)) {
+    // Redirect logged-in users away from /login
+    if (pathname === '/login' && user) {
+      const role = user.user_metadata?.role as string | undefined
+      return NextResponse.redirect(new URL(roleHome(role), request.url))
+    }
+    return response
   }
-})
+
+  // Protected routes — must be signed in
+  if (!user) {
+    return NextResponse.redirect(new URL('/login', request.url))
+  }
+
+  const role = user.user_metadata?.role as string | undefined
+
+  // Role-based portal access
+  if (pathname.startsWith('/portal')) {
+    if (role === 'officer' && !pathname.startsWith('/portal/my-tickets')) {
+      return NextResponse.redirect(new URL('/portal/my-tickets', request.url))
+    }
+    if (role === 'volunteer' && !pathname.startsWith('/portal/submit-behalf')) {
+      return NextResponse.redirect(new URL('/portal/submit-behalf', request.url))
+    }
+  }
+
+  return response
+}
+
+function roleHome(role: string | undefined) {
+  if (role === 'officer')   return '/portal/my-tickets'
+  if (role === 'volunteer') return '/portal/submit-behalf'
+  return '/portal/dashboard'
+}
 
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

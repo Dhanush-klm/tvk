@@ -1,14 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useTransition } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { UserButton } from '@clerk/nextjs'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
+import { createClient } from '@/lib/supabase/client'
 
 const NAV = [
   { label: 'Dashboard',   href: '/portal/dashboard',   icon: LayoutDashboard },
@@ -70,6 +70,31 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <p className="text-xs text-red-300 px-3 pb-1">TVK Makkal Sevai</p>
       </div>
     </div>
+  )
+}
+
+function LogoutButton() {
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+
+  function handleLogout() {
+    startTransition(async () => {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+      router.push('/login')
+      router.refresh()
+    })
+  }
+
+  return (
+    <button
+      onClick={handleLogout}
+      disabled={isPending}
+      className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#B71C1C] px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+    >
+      <LogOut className="w-4 h-4" />
+      <span className="hidden sm:inline">{isPending ? 'Signing out…' : 'Sign Out'}</span>
+    </button>
   )
 }
 
@@ -142,7 +167,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               <Home className="w-4 h-4" />
               <span className="hidden sm:inline">Public Site</span>
             </Link>
-            <UserButton />
+            <LogoutButton />
           </div>
         </header>
 

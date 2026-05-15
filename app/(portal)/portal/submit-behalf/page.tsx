@@ -1,16 +1,15 @@
 export const dynamic = 'force-dynamic'
 
-import { currentUser } from '@clerk/nextjs/server'
+import { getCurrentUser } from '@/lib/services/auth'
 import { resolveVolunteerForUser } from '@/lib/services/volunteers'
 import { SubmitOnBehalfForm } from '@/components/volunteer/SubmitOnBehalfForm'
 import { Users } from 'lucide-react'
 
 export default async function SubmitBehalfPage() {
-  const user = await currentUser()
+  const user = await getCurrentUser()
   if (!user) return null
 
-  const email = user.emailAddresses[0]?.emailAddress ?? ''
-  const volunteer = await resolveVolunteerForUser(user.id, email)
+  const volunteer = await resolveVolunteerForUser(user.id)
 
   if (!volunteer) {
     return (

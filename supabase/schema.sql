@@ -1,25 +1,37 @@
+-- ─── MLA Admins ──────────────────────────────────────────────────────────────
+-- Created manually via Supabase dashboard or seed script.
+-- user_id references auth.users which Supabase manages.
+
+create table if not exists mla_admins (
+  id         uuid primary key references auth.users(id) on delete cascade,
+  name       text not null,
+  created_at timestamptz not null default now()
+);
+
 -- ─── Officers ────────────────────────────────────────────────────────────────
+-- Created by MLA admin via portal. auth user is created simultaneously.
 
 create table if not exists officers (
-  id              uuid primary key default gen_random_uuid(),
-  clerk_user_id   text unique,
-  name            text not null,
-  phone           text,
-  email           text,
-  department      text not null,
-  created_at      timestamptz not null default now()
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid unique references auth.users(id) on delete set null,
+  name        text not null,
+  phone       text,
+  email       text,
+  department  text not null,
+  created_at  timestamptz not null default now()
 );
 
 -- ─── Volunteers ──────────────────────────────────────────────────────────────
+-- Created by MLA admin via portal. auth user is created simultaneously.
 
 create table if not exists volunteers (
-  id              uuid primary key default gen_random_uuid(),
-  clerk_user_id   text unique,
-  name            text not null,
-  phone           text,
-  email           text,
-  ward            text not null,
-  created_at      timestamptz not null default now()
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid unique references auth.users(id) on delete set null,
+  name       text not null,
+  phone      text,
+  email      text,
+  ward       text not null,
+  created_at timestamptz not null default now()
 );
 
 -- ─── Complaints ─────────────────────────────────────────────────────────────
@@ -55,7 +67,7 @@ create table if not exists status_history (
   complaint_id    text not null references complaints(ticket_id) on delete cascade,
   from_status     text,
   to_status       text not null,
-  changed_by_id   text,           -- clerk_user_id (null for system/auto changes)
+  changed_by_id   uuid references auth.users(id) on delete set null,
   changed_by_role text not null,
   note            text,
   changed_at      timestamptz not null default now()
@@ -64,45 +76,45 @@ create table if not exists status_history (
 -- ─── Complaint Media ─────────────────────────────────────────────────────────
 
 create table if not exists complaint_media (
-  id              uuid primary key default gen_random_uuid(),
-  complaint_id    text not null references complaints(ticket_id) on delete cascade,
-  type            text not null,  -- photo | video | voice | proof
-  storage_path    text not null,
+  id               uuid primary key default gen_random_uuid(),
+  complaint_id     text not null references complaints(ticket_id) on delete cascade,
+  type             text not null,  -- photo | video | voice | proof
+  storage_path     text not null,
   uploaded_by_role text not null,
-  uploaded_at     timestamptz not null default now()
+  uploaded_at      timestamptz not null default now()
 );
 
 -- ─── Broadcasts ──────────────────────────────────────────────────────────────
 
 create table if not exists broadcasts (
-  id              uuid primary key default gen_random_uuid(),
-  title           text not null,
-  body            text not null,
-  category        text not null,
-  sent_by         text not null,  -- clerk_user_id of mla_admin
-  sent_at         timestamptz not null default now(),
-  channel         text not null default 'push'
+  id       uuid primary key default gen_random_uuid(),
+  title    text not null,
+  body     text not null,
+  category text not null,
+  sent_by  uuid not null references auth.users(id) on delete set null,
+  sent_at  timestamptz not null default now(),
+  channel  text not null default 'push'
 );
 
 -- ─── Notifications ───────────────────────────────────────────────────────────
 
 create table if not exists notifications (
-  id              uuid primary key default gen_random_uuid(),
-  recipient_id    text not null,  -- clerk_user_id
-  recipient_role  text not null,
-  message         text not null,
-  read            boolean not null default false,
-  created_at      timestamptz not null default now()
+  id             uuid primary key default gen_random_uuid(),
+  recipient_id   uuid not null references auth.users(id) on delete cascade,
+  recipient_role text not null,
+  message        text not null,
+  read           boolean not null default false,
+  created_at     timestamptz not null default now()
 );
 
 -- ─── Indexes ─────────────────────────────────────────────────────────────────
 
-create index if not exists idx_complaints_status     on complaints(status);
-create index if not exists idx_complaints_ward       on complaints(ward);
-create index if not exists idx_complaints_department on complaints(department);
-create index if not exists idx_complaints_created_at on complaints(created_at desc);
+create index if not exists idx_complaints_status      on complaints(status);
+create index if not exists idx_complaints_ward        on complaints(ward);
+create index if not exists idx_complaints_department  on complaints(department);
+create index if not exists idx_complaints_created_at  on complaints(created_at desc);
 create index if not exists idx_status_history_complaint on status_history(complaint_id);
-create index if not exists idx_notifications_recipient on notifications(recipient_id);
+create index if not exists idx_notifications_recipient  on notifications(recipient_id);
 
 -- ─── Auto status_history on complaint insert ─────────────────────────────────
 

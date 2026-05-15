@@ -116,11 +116,29 @@ export function AddOfficerForm() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Email <span className="text-red-500">*</span>
+                </label>
                 <input
                   name="email"
                   type="email"
+                  required
                   placeholder="Email address"
+                  disabled={isPending}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Password <span className="text-red-500">*</span>
+                </label>
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Min. 8 characters"
                   disabled={isPending}
                   className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
                 />

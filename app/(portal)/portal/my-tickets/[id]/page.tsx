@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation'
-import { auth } from '@clerk/nextjs/server'
 import Link from 'next/link'
 import { format, isPast } from 'date-fns'
 import { ChevronLeft, MapPin, Phone, User, AlertTriangle, Clock } from 'lucide-react'
+import { getCurrentUser } from '@/lib/services/auth'
 import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaints'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { StatusTimeline } from '@/components/complaints/StatusTimeline'
@@ -26,8 +26,8 @@ interface Props {
 
 export default async function OfficerTicketDetailPage({ params }: Props) {
   const { id } = await params
-  const { userId } = await auth()
-  if (!userId) return null
+  const user = await getCurrentUser()
+  if (!user) return null
 
   const [complaint, track] = await Promise.all([
     getComplaintByTicketId(id),
@@ -68,7 +68,6 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
         <h1 className="text-lg font-bold text-gray-800 mb-2">{complaint.title}</h1>
         <p className="text-sm text-gray-600 leading-relaxed mb-4">{complaint.description}</p>
 
-        {/* SLA warning */}
         {slaBreached && (
           <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4 text-sm text-red-700">
             <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -76,7 +75,6 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* Meta */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
           <div>
             <p className="text-xs text-gray-400 mb-0.5">Department</p>
@@ -115,7 +113,6 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
           )}
         </div>
 
-        {/* Submitter */}
         <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4 text-sm text-gray-600">
           <span className="flex items-center gap-1.5"><User className="w-4 h-4 text-gray-400" />{complaint.submitter_name}</span>
           <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-gray-400" />{complaint.submitter_phone}</span>
@@ -139,14 +136,11 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
 
       {/* Timeline + Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-        {/* Timeline */}
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
           <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-5">Status Timeline</h3>
           <StatusTimeline history={track.status_history} currentStatus={complaint.status} />
         </div>
 
-        {/* Update progress */}
         <div className="bg-white rounded-xl border border-gray-200 p-4">
           <h3 className="text-sm font-semibold text-gray-700 mb-1">Update Progress</h3>
           <p className="text-xs text-gray-400 mb-3">
@@ -155,7 +149,6 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
           <UpdateProgressForm ticketId={complaint.ticket_id} currentStatus={complaint.status} />
         </div>
 
-        {/* Proof upload */}
         {!['closed'].includes(complaint.status) && (
           <div className="bg-white rounded-xl border border-gray-200 p-4">
             <h3 className="text-sm font-semibold text-gray-700 mb-1">Upload Proof</h3>
@@ -163,7 +156,6 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
             <ProofUploadForm ticketId={complaint.ticket_id} />
           </div>
         )}
-
       </div>
     </div>
   )

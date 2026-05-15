@@ -12,7 +12,8 @@ export interface CreateOfficerInput {
   name: string
   department: string
   phone?: string
-  email?: string
+  email: string
+  password: string
 }
 
 export async function listOfficers(department?: string): Promise<Officer[]> {
@@ -33,66 +34,61 @@ export async function listOfficers(department?: string): Promise<Officer[]> {
 export async function createOfficer(input: CreateOfficerInput): Promise<Officer> {
   const supabase = createServerClient()
 
+  // 1. Create auth user with officer role in metadata
+  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+    email: input.email,
+    password: input.password,
+    email_confirm: true,
+    user_metadata: { role: 'officer' },
+  })
+  if (authError) throw new Error(authError.message)
+
+  // 2. Insert officer record linked to the auth user
   const { data, error } = await supabase
     .from('officers')
     .insert({
-      name: input.name,
+      user_id:    authData.user.id,
+      name:       input.name,
       department: input.department,
-      phone: input.phone || null,
-      email: input.email || null,
+      phone:      input.phone || null,
+      email:      input.email,
     })
     .select('id, name, department, phone, email')
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) {
+    // Roll back the auth user if the DB insert fails
+    await supabase.auth.admin.deleteUser(authData.user.id)
+    throw new Error(error.message)
+  }
+
   return data
 }
 
 export async function deleteOfficer(id: string): Promise<void> {
   const supabase = createServerClient()
+
+  const { data: officer } = await supabase
+    .from('officers')
+    .select('user_id')
+    .eq('id', id)
+    .single()
+
   const { error } = await supabase.from('officers').delete().eq('id', id)
   if (error) throw new Error(error.message)
+
+  if (officer?.user_id) {
+    await supabase.auth.admin.deleteUser(officer.user_id)
+  }
 }
 
-export async function getOfficerByClerkId(clerkUserId: string): Promise<Officer | null> {
+export async function resolveOfficerForUser(userId: string): Promise<Officer | null> {
   const supabase = createServerClient()
   const { data, error } = await supabase
     .from('officers')
     .select('id, name, department, phone, email')
-    .eq('clerk_user_id', clerkUserId)
+    .eq('user_id', userId)
     .single()
   if (error || !data) return null
   return data
-}
-
-// Resolves officer for a signed-in user. If clerk_user_id is not yet linked,
-// matches by email and sets it automatically — no webhook needed.
-export async function resolveOfficerForUser(
-  clerkUserId: string,
-  email: string,
-): Promise<Officer | null> {
-  const supabase = createServerClient()
-
-  // Fast path — already linked
-  const { data: byId } = await supabase
-    .from('officers')
-    .select('id, name, department, phone, email')
-    .eq('clerk_user_id', clerkUserId)
-    .single()
-  if (byId) return byId
-
-  // Fallback — match by email and auto-link
-  const { data: byEmail } = await supabase
-    .from('officers')
-    .select('id, name, department, phone, email')
-    .eq('email', email)
-    .single()
-  if (!byEmail) return null
-
-  await supabase
-    .from('officers')
-    .update({ clerk_user_id: clerkUserId })
-    .eq('id', byEmail.id)
-
-  return byEmail
 }

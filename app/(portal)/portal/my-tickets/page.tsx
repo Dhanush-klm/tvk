@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic'
 
-import { currentUser } from '@clerk/nextjs/server'
+import { getCurrentUser } from '@/lib/services/auth'
 import { resolveOfficerForUser } from '@/lib/services/officers'
 import { getOfficerComplaints } from '@/lib/services/complaints'
 import { StatusBadge } from '@/components/shared/StatusBadge'
@@ -20,11 +20,10 @@ const DEPT_LABEL: Record<string, string> = {
 }
 
 export default async function MyTicketsPage() {
-  const user = await currentUser()
+  const user = await getCurrentUser()
   if (!user) return null
 
-  const email = user.emailAddresses[0]?.emailAddress ?? ''
-  const officer = await resolveOfficerForUser(user.id, email)
+  const officer = await resolveOfficerForUser(user.id)
 
   if (!officer) {
     return (
