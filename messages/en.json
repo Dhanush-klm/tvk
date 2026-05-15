@@ -10,7 +10,9 @@
     "title": "Submit Your Complaint",
     "subtitle": "Share your grievance with the MLA office. We will route it to the right department and keep you updated.",
     "formTitle": "New Complaint",
-    "formSubtitle": "Fill in the details below. You will receive a ticket ID on submission."
+    "formSubtitle": "Fill in the details below. You will receive a ticket ID on submission.",
+    "tabType": "Type Complaint",
+    "tabVoice": "Voice Complaint"
   },
   "stats": {
     "complaintsReceived": "Complaints Received",
@@ -34,10 +36,13 @@
     "wardPlaceholder": "Select your ward",
     "subjectPlaceholder": "Brief subject of your complaint",
     "descriptionPlaceholder": "Describe your complaint in detail…",
+    "inputModeType": "Type",
+    "inputModeSpeak": "Speak",
     "submit": "Submit Complaint",
     "uploading": "Uploading files…",
     "submitting": "Submitting…",
-    "errorFallback": "Something went wrong. Please try again."
+    "errorFallback": "Something went wrong. Please try again.",
+    "errorDescriptionRequired": "Please describe your complaint."
   },
   "departments": {
     "health": "Health",
@@ -221,24 +226,6 @@
     "signingIn": "Signing in…",
     "invitationOnly": "Access is by invitation only. Contact the MLA office if you need an account."
   },
-  "portal": {
-    "title": "TVK Makkal Sevai — Staff Portal",
-    "publicSite": "Public Site",
-    "publicHome": "Public Home",
-    "signOut": "Sign Out",
-    "signingOut": "Signing out…",
-    "nav": {
-      "dashboard": "Dashboard",
-      "complaints": "Complaints",
-      "escalations": "Escalations",
-      "officers": "Officers",
-      "volunteers": "Volunteers",
-      "broadcasts": "Broadcasts",
-      "analytics": "Analytics",
-      "myTickets": "My Tickets",
-      "submitBehalf": "Submit Behalf"
-    }
-  },
   "footer": {
     "tagline": "Tamilaga Vettri Kazhagam — Serving the People",
     "tamil": "தமிழக வெற்றி கழகம்"
@@ -251,5 +238,64 @@
     "noData": "No data yet",
     "submitted": "Submitted",
     "resolved": "Resolved"
+  },
+  "stt": {
+    "sttTamil": "Tamil",
+    "sttEnglish": "English",
+    "tapToSpeak": "Tap to speak",
+    "tapToStop": "Tap to stop",
+    "tapToReRecord": "Tap to re-record",
+    "transcribing": "Transcribing…",
+    "transcript": "Transcript",
+    "speakNow": "Your words will appear here…",
+    "errorMic": "Microphone access denied. Please allow microphone and try again.",
+    "errorTranscribe": "Transcription failed. Please try again."
+  },
+  "voiceComplaint": {
+    "instruction": "Speak your complaint in Tamil or English. Tap the mic to start.",
+    "optionalDetails": "Optional — helps us follow up",
+    "submit": "Submit Voice Complaint",
+    "submitting": "Submitting…",
+    "successTitle": "Voice Complaint Received!",
+    "successSubtitle": "The MLA office will review your complaint and create a ticket. You may be contacted for follow-up.",
+    "submitAnother": "Submit Another",
+    "errorNoTranscript": "Please speak your complaint before submitting.",
+    "errorFallback": "Something went wrong. Please try again."
+  },
+  "voiceQueue": {
+    "title": "Voice Complaint Queue",
+    "subtitle": "Citizens who spoke their complaint — review the transcript and convert to a structured ticket.",
+    "pending": "Pending",
+    "anonymous": "Anonymous",
+    "showFull": "Show full",
+    "showLess": "Show less",
+    "convert": "Convert to Complaint",
+    "empty": "No pending voice complaints",
+    "emptyHint": "Citizens who submit voice complaints will appear here.",
+    "convertTitle": "Convert Voice Complaint",
+    "citizenTranscript": "What the citizen said",
+    "fillBelow": "Fill in the structured complaint details",
+    "cancel": "Cancel",
+    "createComplaint": "Create Complaint",
+    "creating": "Creating…"
+  },
+  "portal": {
+    "title": "TVK Makkal Sevai — Staff Portal",
+    "publicSite": "Public Site",
+    "publicHome": "Public Home",
+    "signOut": "Sign Out",
+    "signingOut": "Signing out…",
+    "nav": {
+      "dashboard": "Dashboard",
+      "complaints": "Complaints",
+      "escalations": "Escalations",
+      "officers": "Officers",
+      "volunteers": "Volunteers",
+      "voiceQueue": "Voice Queue",
+      "broadcasts": "Broadcasts",
+      "analytics": "Analytics",
+      "myTickets": "My Tickets",
+      "submitBehalf": "Submit Behalf"
+    }
   }
 }

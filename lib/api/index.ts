@@ -1,5 +1,6 @@
 export { publicApi } from './public'
 export { uploadsApi } from './uploads'
 export { broadcastsApi } from './broadcasts'
+export { voiceComplaintsApi } from './voice-complaints'
 export { ApiError } from './errors'
 export type * from './types'

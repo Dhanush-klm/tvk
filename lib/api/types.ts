@@ -178,6 +178,32 @@ export interface CreateBroadcastInput {
   category: string
 }
 
+// ─── Voice Complaints ─────────────────────────────────────────
+
+export interface SubmitVoiceComplaintRequest {
+  submitter_name?: string
+  submitter_phone?: string
+  ward?: string
+  transcript: string
+  language: 'ta' | 'en'
+}
+
+export interface SubmitVoiceComplaintResponse {
+  id: string
+}
+
+export interface VoiceComplaint {
+  id: string
+  submitter_name: string | null
+  submitter_phone: string | null
+  ward: string | null
+  transcript: string
+  language: 'ta' | 'en'
+  status: 'pending' | 'converted'
+  converted_ticket_id: string | null
+  created_at: string
+}
+
 // ─── Shared ───────────────────────────────────────────────────
 
 export interface ApiErrorBody {

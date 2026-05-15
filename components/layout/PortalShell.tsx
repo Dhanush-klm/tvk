@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut, Mic,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
 import { LocaleSwitcher } from '@/components/shared/LocaleSwitcher'
@@ -20,6 +20,7 @@ const NAV: { labelKey: string; href: string; icon: React.ElementType; roles: Rol
   { labelKey: 'escalations',  href: '/portal/escalations',  icon: AlertTriangle,   roles: ['mla_admin'] },
   { labelKey: 'officers',     href: '/portal/officers',     icon: Users,           roles: ['mla_admin'] },
   { labelKey: 'volunteers',   href: '/portal/volunteers',   icon: UserCheck,       roles: ['mla_admin'] },
+  { labelKey: 'voiceQueue',    href: '/portal/voice-complaints', icon: Mic,         roles: ['mla_admin'] },
   { labelKey: 'broadcasts',   href: '/portal/broadcasts',   icon: Megaphone,       roles: ['mla_admin'] },
   { labelKey: 'analytics',    href: '/portal/analytics',    icon: BarChart2,       roles: ['mla_admin'] },
   { labelKey: 'myTickets',    href: '/portal/my-tickets',   icon: ClipboardList,   roles: ['officer'] },

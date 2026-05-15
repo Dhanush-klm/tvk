@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server'
 import { ComplaintForm } from '@/components/complaints/ComplaintForm'
+import { VoiceComplaintForm } from '@/components/complaints/VoiceComplaintForm'
 import { PublicStats } from '@/components/public/PublicStats'
 import { getPublicStats } from '@/lib/services/complaints'
+import { FormModeTabs } from '@/components/complaints/FormModeTabs'
 
 export default async function HomePage() {
   const t = await getTranslations()
@@ -42,7 +44,11 @@ export default async function HomePage() {
           <h2 className="text-xl font-bold text-gray-800">{t('home.formTitle')}</h2>
           <p className="text-sm text-gray-500 mt-0.5">{t('home.formSubtitle')}</p>
         </div>
-        <ComplaintForm />
+
+        <FormModeTabs
+          typeForm={<ComplaintForm />}
+          voiceForm={<VoiceComplaintForm />}
+        />
       </div>
     </div>
   )
