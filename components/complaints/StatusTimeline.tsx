@@ -1,24 +1,9 @@
+'use client'
+
 import { CheckCircle, Circle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { StatusHistoryEntry, ComplaintStatus } from '@/lib/api/types'
 import { formatIST } from '@/lib/utils'
-
-const STATUS_LABEL: Record<ComplaintStatus, string> = {
-  submitted:   'Complaint Submitted',
-  assigned:    'Assigned to Officer',
-  in_progress: 'Work in Progress',
-  escalated:   'Escalated',
-  urgent:      'Marked Urgent',
-  resolved:    'Resolved',
-  closed:      'Closed',
-}
-
-const ROLE_LABEL: Record<string, string> = {
-  system:    'System',
-  citizen:   'Citizen',
-  mla_admin: 'MLA Office',
-  officer:   'Officer',
-  volunteer: 'Volunteer',
-}
 
 interface Props {
   history: StatusHistoryEntry[]
@@ -26,6 +11,8 @@ interface Props {
 }
 
 export function StatusTimeline({ history, currentStatus }: Props) {
+  const t = useTranslations('timeline')
+
   return (
     <div className="space-y-0">
       {history.map((entry, i) => {
@@ -50,14 +37,14 @@ export function StatusTimeline({ history, currentStatus }: Props) {
             </div>
 
             {/* Content */}
-            <div className={`pb-6 ${isLast ? '' : ''}`}>
+            <div className="pb-6">
               <p className={`text-sm font-semibold ${isCurrent ? 'text-[#B71C1C]' : 'text-gray-700'}`}>
-                {STATUS_LABEL[entry.status] ?? entry.status}
+                {t(entry.status as Parameters<typeof t>[0]) ?? entry.status}
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
                 {formatIST(entry.changed_at, true)}
                 {' · '}
-                {ROLE_LABEL[entry.changed_by_role] ?? entry.changed_by_role}
+                {t(`roles.${entry.changed_by_role}` as Parameters<typeof t>[0]) ?? entry.changed_by_role}
               </p>
               {entry.note && (
                 <p className="text-xs text-gray-600 mt-1 bg-gray-50 rounded px-2 py-1">

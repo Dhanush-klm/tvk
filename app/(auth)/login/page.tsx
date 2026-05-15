@@ -2,11 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TVKLogo } from '@/components/layout/TVKLogo'
+import { LocaleSwitcher } from '@/components/shared/LocaleSwitcher'
 
 export default function LoginPage() {
   const router = useRouter()
+  const t = useTranslations('login')
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
   const [error, setError]       = useState('')
@@ -21,7 +24,7 @@ export default function LoginPage() {
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
 
     if (signInError || !data.user) {
-      setError('Invalid email or password.')
+      setError(t('invalidCredentials'))
       setLoading(false)
       return
     }
@@ -39,29 +42,29 @@ export default function LoginPage() {
           <TVKLogo size="md" />
         </div>
         <div className="inline-block bg-[#B71C1C] text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-3">
-          Staff Access Only
+          {t('staffOnly')}
         </div>
-        <h1 className="text-2xl font-bold text-gray-800">TVK Makkal Sevai</h1>
-        <p className="text-sm text-gray-500 mt-1">Sign in to access the staff portal</p>
+        <h1 className="text-2xl font-bold text-gray-800">{t('appName')}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t('subtitle')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="w-full bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('email')}</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t('emailPlaceholder')}
             disabled={loading}
             className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('password')}</label>
           <input
             type="password"
             value={password}
@@ -83,12 +86,16 @@ export default function LoginPage() {
           disabled={loading}
           className="w-full bg-[#B71C1C] text-white py-3 rounded-lg text-sm font-semibold hover:bg-[#7F1212] transition-colors disabled:opacity-50"
         >
-          {loading ? 'Signing in…' : 'Sign In'}
+          {loading ? t('signingIn') : t('signIn')}
         </button>
       </form>
 
+      <div className="flex items-center gap-3">
+        <LocaleSwitcher variant="dark" />
+      </div>
+
       <p className="text-xs text-gray-400 text-center">
-        Access is by invitation only. Contact the MLA office if you need an account.
+        {t('invitationOnly')}
       </p>
     </div>
   )

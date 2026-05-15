@@ -3,29 +3,32 @@
 import { useState, useEffect, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
   Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
+import { LocaleSwitcher } from '@/components/shared/LocaleSwitcher'
 import { createClient } from '@/lib/supabase/client'
 
 type Role = 'mla_admin' | 'officer' | 'volunteer'
 
-const NAV: { label: string; href: string; icon: React.ElementType; roles: Role[] }[] = [
-  { label: 'Dashboard',    href: '/portal/dashboard',    icon: LayoutDashboard, roles: ['mla_admin'] },
-  { label: 'Complaints',   href: '/portal/complaints',   icon: FileText,        roles: ['mla_admin'] },
-  { label: 'Escalations',  href: '/portal/escalations',  icon: AlertTriangle,   roles: ['mla_admin'] },
-  { label: 'Officers',     href: '/portal/officers',     icon: Users,           roles: ['mla_admin'] },
-  { label: 'Volunteers',   href: '/portal/volunteers',   icon: UserCheck,       roles: ['mla_admin'] },
-  { label: 'Broadcasts',   href: '/portal/broadcasts',   icon: Megaphone,       roles: ['mla_admin'] },
-  { label: 'Analytics',    href: '/portal/analytics',    icon: BarChart2,       roles: ['mla_admin'] },
-  { label: 'My Tickets',   href: '/portal/my-tickets',   icon: ClipboardList,   roles: ['officer'] },
-  { label: 'Submit Behalf',href: '/portal/submit-behalf',icon: HandHeart,       roles: ['volunteer'] },
+const NAV: { labelKey: string; href: string; icon: React.ElementType; roles: Role[] }[] = [
+  { labelKey: 'dashboard',    href: '/portal/dashboard',    icon: LayoutDashboard, roles: ['mla_admin'] },
+  { labelKey: 'complaints',   href: '/portal/complaints',   icon: FileText,        roles: ['mla_admin'] },
+  { labelKey: 'escalations',  href: '/portal/escalations',  icon: AlertTriangle,   roles: ['mla_admin'] },
+  { labelKey: 'officers',     href: '/portal/officers',     icon: Users,           roles: ['mla_admin'] },
+  { labelKey: 'volunteers',   href: '/portal/volunteers',   icon: UserCheck,       roles: ['mla_admin'] },
+  { labelKey: 'broadcasts',   href: '/portal/broadcasts',   icon: Megaphone,       roles: ['mla_admin'] },
+  { labelKey: 'analytics',    href: '/portal/analytics',    icon: BarChart2,       roles: ['mla_admin'] },
+  { labelKey: 'myTickets',    href: '/portal/my-tickets',   icon: ClipboardList,   roles: ['officer'] },
+  { labelKey: 'submitBehalf', href: '/portal/submit-behalf',icon: HandHeart,       roles: ['volunteer'] },
 ]
 
 function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   const pathname = usePathname()
+  const t = useTranslations('portal')
   const visibleNav = NAV.filter((item) => item.roles.includes(role))
 
   return (
@@ -39,7 +42,7 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {visibleNav.map(({ label, href, icon: Icon }) => {
+        {visibleNav.map(({ labelKey, href, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link
@@ -53,7 +56,7 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
               }`}
             >
               <Icon className="w-5 h-5 shrink-0" />
-              {label}
+              {t(`nav.${labelKey}`)}
             </Link>
           )
         })}
@@ -68,7 +71,7 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
           className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-200 hover:bg-[#7F1212] hover:text-white transition-colors"
         >
           <Home className="w-4 h-4 shrink-0" />
-          Public Home
+          {t('publicHome')}
         </Link>
         <p className="text-xs text-red-300 px-3 pb-1">TVK Makkal Sevai</p>
       </div>
@@ -78,6 +81,7 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
 
 function LogoutButton() {
   const router = useRouter()
+  const t = useTranslations('portal')
   const [isPending, startTransition] = useTransition()
 
   function handleLogout() {
@@ -96,13 +100,14 @@ function LogoutButton() {
       className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#B71C1C] px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
     >
       <LogOut className="w-4 h-4" />
-      <span className="hidden sm:inline">{isPending ? 'Signing out…' : 'Sign Out'}</span>
+      <span className="hidden sm:inline">{isPending ? t('signingOut') : t('signOut')}</span>
     </button>
   )
 }
 
 export function PortalShell({ children, role }: { children: React.ReactNode; role: Role }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const t = useTranslations('portal')
 
   // Close drawer on route change
   const pathname = usePathname()
@@ -158,17 +163,18 @@ export function PortalShell({ children, role }: { children: React.ReactNode; rol
               <Menu className="w-5 h-5" />
             </button>
             <h1 className="text-sm font-semibold text-gray-700 hidden sm:block">
-              TVK Makkal Sevai — Staff Portal
+              {t('title')}
             </h1>
           </div>
           <div className="flex items-center gap-2">
+            <LocaleSwitcher variant="dark" />
             <Link
               href="/"
               prefetch={false}
               className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#B71C1C] px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
             >
               <Home className="w-4 h-4" />
-              <span className="hidden sm:inline">Public Site</span>
+              <span className="hidden sm:inline">{t('publicSite')}</span>
             </Link>
             <LogoutButton />
           </div>

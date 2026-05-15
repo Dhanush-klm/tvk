@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { MapPin, Loader2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   locationText: string
@@ -14,13 +15,14 @@ interface Props {
 export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextChange, onGpsCapture }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const t = useTranslations('gps')
 
   async function captureGPS() {
     setError('')
     setLoading(true)
 
     if (!navigator.geolocation) {
-      setError('Your browser does not support location. Please type your address below.')
+      setError(t('errorNoSupport'))
       setLoading(false)
       return
     }
@@ -37,13 +39,13 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
     } catch (err) {
       const e = err as GeolocationPositionError
       if (e.code === 1) {
-        setError('Location permission denied. Please allow location access in your browser settings and try again.')
+        setError(t('errorDenied'))
       } else if (e.code === 2) {
-        setError('Location unavailable. Please type your address below.')
+        setError(t('errorUnavailable'))
       } else if (e.code === 3) {
-        setError('Location request timed out. Please try again or type your address.')
+        setError(t('errorTimeout'))
       } else {
-        setError('Could not get location. Please type your address below.')
+        setError(t('errorFallback'))
       }
     } finally {
       setLoading(false)
@@ -52,7 +54,7 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">Location</label>
+      <label className="block text-sm font-medium text-gray-700">{t('label')}</label>
 
       <button
         type="button"
@@ -61,12 +63,12 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
         className="flex items-center gap-2 px-4 py-2.5 border-2 border-[#B71C1C] text-[#B71C1C] rounded-md text-sm font-medium hover:bg-[#B71C1C] hover:text-white transition-colors disabled:opacity-50"
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
-        {loading ? 'Getting location…' : 'Use My Location'}
+        {loading ? t('gettingLocation') : t('useMyLocation')}
       </button>
 
       {gpsLat && gpsLng && (
         <p className="text-xs text-green-700 font-medium flex items-center gap-1">
-          <MapPin className="w-3 h-3" /> GPS captured ({gpsLat.toFixed(5)}, {gpsLng.toFixed(5)})
+          <MapPin className="w-3 h-3" /> {t('gpsCaptured')} ({gpsLat.toFixed(5)}, {gpsLng.toFixed(5)})
         </p>
       )}
 
@@ -80,7 +82,7 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
         type="text"
         value={locationText}
         onChange={(e) => onLocationTextChange(e.target.value)}
-        placeholder="Or type your address / area name"
+        placeholder={t('addressPlaceholder')}
         className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
       />
     </div>

@@ -1,58 +1,54 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import type { Department } from '@/lib/api/types'
 
-const CATEGORIES: Record<Department, { label: string; subcategories: string[] }> = {
+const CATEGORIES: Record<Department, { subcategories: { key: string; value: string }[] }> = {
   health: {
-    label: 'Health',
     subcategories: [
-      'Government hospital issues',
-      'PHC staffing shortages',
-      'Ambulance delays',
-      'Dengue / fogging request',
-      'Water contamination',
-      'Medical camp request',
+      { key: 'governmentHospitalIssues', value: 'Government hospital issues' },
+      { key: 'phcStaffingShortages',     value: 'PHC staffing shortages' },
+      { key: 'ambulanceDelays',          value: 'Ambulance delays' },
+      { key: 'dengueFogging',            value: 'Dengue / fogging request' },
+      { key: 'waterContamination',       value: 'Water contamination' },
+      { key: 'medicalCamp',              value: 'Medical camp request' },
     ],
   },
   eb: {
-    label: 'EB (Electricity Board)',
     subcategories: [
-      'Power cuts',
-      'Broken street lights',
-      'Transformer issues',
-      'Loose wires',
-      'Voltage fluctuations',
+      { key: 'powerCuts',           value: 'Power cuts' },
+      { key: 'brokenStreetLights',  value: 'Broken street lights' },
+      { key: 'transformerIssues',   value: 'Transformer issues' },
+      { key: 'looseWires',          value: 'Loose wires' },
+      { key: 'voltageFluctuations', value: 'Voltage fluctuations' },
     ],
   },
   pwd: {
-    label: 'PWD – Buildings & Roads',
     subcategories: [
-      'Damaged roads',
-      'Waterlogging',
-      'Government building repairs',
-      'Drainage issues',
-      'Unsafe structures',
+      { key: 'damagedRoads',      value: 'Damaged roads' },
+      { key: 'waterlogging',      value: 'Waterlogging' },
+      { key: 'buildingRepairs',   value: 'Government building repairs' },
+      { key: 'drainage',          value: 'Drainage issues' },
+      { key: 'unsafeStructures',  value: 'Unsafe structures' },
     ],
   },
   metro: {
-    label: 'Metro',
     subcategories: [
-      'Traffic diversions',
-      'Construction nuisance',
-      'Dust / noise complaints',
-      'Access issues',
-      'Pedestrian safety',
+      { key: 'trafficDiversions',    value: 'Traffic diversions' },
+      { key: 'constructionNuisance', value: 'Construction nuisance' },
+      { key: 'dustNoise',            value: 'Dust / noise complaints' },
+      { key: 'accessIssues',         value: 'Access issues' },
+      { key: 'pedestrianSafety',     value: 'Pedestrian safety' },
     ],
   },
   corporation: {
-    label: 'Corporation',
     subcategories: [
-      'Garbage collection',
-      'Sewage overflow',
-      'Stray dogs',
-      'Mosquito issues',
-      'Park maintenance',
-      'Encroachments',
+      { key: 'garbageCollection', value: 'Garbage collection' },
+      { key: 'sewageOverflow',    value: 'Sewage overflow' },
+      { key: 'strayDogs',        value: 'Stray dogs' },
+      { key: 'mosquitoIssues',   value: 'Mosquito issues' },
+      { key: 'parkMaintenance',  value: 'Park maintenance' },
+      { key: 'encroachments',    value: 'Encroachments' },
     ],
   },
 }
@@ -65,11 +61,14 @@ interface Props {
 }
 
 export function CategorySelector({ department, category, onDepartmentChange, onCategoryChange }: Props) {
+  const tDept = useTranslations('departments')
+  const tCat  = useTranslations('categories')
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Department <span className="text-red-600">*</span>
+          {tDept('label')} <span className="text-red-600">*</span>
         </label>
         <select
           value={department}
@@ -80,10 +79,10 @@ export function CategorySelector({ department, category, onDepartmentChange, onC
           className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
           required
         >
-          <option value="">Select department</option>
+          <option value="">{tDept('placeholder')}</option>
           {(Object.keys(CATEGORIES) as Department[]).map((dept) => (
             <option key={dept} value={dept}>
-              {CATEGORIES[dept].label}
+              {tDept(dept as Parameters<typeof tDept>[0])}
             </option>
           ))}
         </select>
@@ -91,7 +90,7 @@ export function CategorySelector({ department, category, onDepartmentChange, onC
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Category <span className="text-red-600">*</span>
+          {tCat('label')} <span className="text-red-600">*</span>
         </label>
         <select
           value={category}
@@ -100,11 +99,11 @@ export function CategorySelector({ department, category, onDepartmentChange, onC
           required
           disabled={!department}
         >
-          <option value="">Select category</option>
+          <option value="">{tCat('placeholder')}</option>
           {department &&
-            CATEGORIES[department].subcategories.map((sub) => (
-              <option key={sub} value={sub}>
-                {sub}
+            CATEGORIES[department].subcategories.map(({ key, value }) => (
+              <option key={key} value={value}>
+                {tCat(`${department}.${key}` as Parameters<typeof tCat>[0])}
               </option>
             ))}
         </select>

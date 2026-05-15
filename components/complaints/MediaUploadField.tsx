@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import { Paperclip, X, Image, Video, Mic } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   files: File[]
@@ -23,6 +24,7 @@ function fileIcon(file: File) {
 
 export function MediaUploadField({ files, onFilesChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const t = useTranslations('media')
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files) return
@@ -38,7 +40,7 @@ export function MediaUploadField({ files, onFilesChange }: Props) {
   return (
     <div className="space-y-3">
       <label className="block text-sm font-medium text-gray-700">
-        Attachments <span className="text-gray-400 font-normal">(photos, video, voice — optional)</span>
+        {t('label')} <span className="text-gray-400 font-normal">({t('optional')})</span>
       </label>
 
       <button
@@ -47,7 +49,7 @@ export function MediaUploadField({ files, onFilesChange }: Props) {
         className="flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-gray-300 text-gray-600 rounded-md text-sm hover:border-[#B71C1C] hover:text-[#B71C1C] transition-colors w-full justify-center"
       >
         <Paperclip className="w-4 h-4" />
-        Add photo, video or voice note
+        {t('addFiles')}
       </button>
 
       <input

@@ -1,0 +1,255 @@
+{
+  "nav": {
+    "trackComplaint": "Track Complaint",
+    "announcements": "Announcements",
+    "progress": "Progress",
+    "staffLogin": "Staff Login"
+  },
+  "home": {
+    "badge": "MLA Constituency Office",
+    "title": "Submit Your Complaint",
+    "subtitle": "Share your grievance with the MLA office. We will route it to the right department and keep you updated.",
+    "formTitle": "New Complaint",
+    "formSubtitle": "Fill in the details below. You will receive a ticket ID on submission."
+  },
+  "stats": {
+    "complaintsReceived": "Complaints Received",
+    "resolved": "Resolved",
+    "avgResolution": "Avg. Resolution",
+    "wardsCovered": "Wards Covered",
+    "days": "{count} days"
+  },
+  "complaintForm": {
+    "yourDetails": "Your Details",
+    "complaintDetails": "Complaint Details",
+    "location": "Location",
+    "attachments": "Attachments",
+    "fullName": "Full Name",
+    "mobileNumber": "Mobile Number",
+    "ward": "Ward",
+    "subject": "Subject",
+    "description": "Description",
+    "fullNamePlaceholder": "Your full name",
+    "mobilePlaceholder": "10-digit mobile number",
+    "wardPlaceholder": "Select your ward",
+    "subjectPlaceholder": "Brief subject of your complaint",
+    "descriptionPlaceholder": "Describe your complaint in detail…",
+    "submit": "Submit Complaint",
+    "uploading": "Uploading files…",
+    "submitting": "Submitting…",
+    "errorFallback": "Something went wrong. Please try again."
+  },
+  "departments": {
+    "health": "Health",
+    "eb": "EB (Electricity Board)",
+    "pwd": "PWD – Buildings & Roads",
+    "metro": "Metro",
+    "corporation": "Corporation",
+    "placeholder": "Select department",
+    "label": "Department"
+  },
+  "categories": {
+    "placeholder": "Select category",
+    "label": "Category",
+    "health": {
+      "governmentHospitalIssues": "Government hospital issues",
+      "phcStaffingShortages": "PHC staffing shortages",
+      "ambulanceDelays": "Ambulance delays",
+      "dengueFogging": "Dengue / fogging request",
+      "waterContamination": "Water contamination",
+      "medicalCamp": "Medical camp request"
+    },
+    "eb": {
+      "powerCuts": "Power cuts",
+      "brokenStreetLights": "Broken street lights",
+      "transformerIssues": "Transformer issues",
+      "looseWires": "Loose wires",
+      "voltageFluctuations": "Voltage fluctuations"
+    },
+    "pwd": {
+      "damagedRoads": "Damaged roads",
+      "waterlogging": "Waterlogging",
+      "buildingRepairs": "Government building repairs",
+      "drainage": "Drainage issues",
+      "unsafeStructures": "Unsafe structures"
+    },
+    "metro": {
+      "trafficDiversions": "Traffic diversions",
+      "constructionNuisance": "Construction nuisance",
+      "dustNoise": "Dust / noise complaints",
+      "accessIssues": "Access issues",
+      "pedestrianSafety": "Pedestrian safety"
+    },
+    "corporation": {
+      "garbageCollection": "Garbage collection",
+      "sewageOverflow": "Sewage overflow",
+      "strayDogs": "Stray dogs",
+      "mosquitoIssues": "Mosquito issues",
+      "parkMaintenance": "Park maintenance",
+      "encroachments": "Encroachments"
+    }
+  },
+  "gps": {
+    "label": "Location",
+    "useMyLocation": "Use My Location",
+    "gettingLocation": "Getting location…",
+    "gpsCaptured": "GPS captured",
+    "addressPlaceholder": "Or type your address / area name",
+    "errorNoSupport": "Your browser does not support location. Please type your address below.",
+    "errorDenied": "Location permission denied. Please allow location access in your browser settings and try again.",
+    "errorUnavailable": "Location unavailable. Please type your address below.",
+    "errorTimeout": "Location request timed out. Please try again or type your address.",
+    "errorFallback": "Could not get location. Please type your address below."
+  },
+  "voice": {
+    "label": "Voice Complaint",
+    "optional": "optional — record in your own words",
+    "startRecording": "Start Recording",
+    "recording": "Recording…",
+    "maxDuration": "max 5 min",
+    "stop": "Stop",
+    "voiceRecorded": "Voice recorded",
+    "errorMic": "Microphone access denied. Please allow microphone and try again."
+  },
+  "media": {
+    "label": "Attachments",
+    "optional": "photos, video, voice — optional",
+    "addFiles": "Add photo, video or voice note"
+  },
+  "receipt": {
+    "title": "Complaint Submitted!",
+    "subtitle": "Your complaint has been received. Save your ticket ID.",
+    "yourTicketId": "Your Ticket ID",
+    "copyTicketId": "Copy ticket ID",
+    "priority": "Priority",
+    "expectedResolution": "Expected resolution by",
+    "trackComplaint": "Track My Complaint",
+    "submitAnother": "Submit Another"
+  },
+  "track": {
+    "title": "Track Your Complaint",
+    "subtitle": "Enter your ticket ID to see the current status",
+    "trackButton": "Track",
+    "searchPlaceholder": "e.g. TVK-EB-2026-001234",
+    "noSearchHint": "Your ticket ID was shown after submitting your complaint.",
+    "formatHint": "Format: TVK-EB-2026-001234",
+    "notFound": "Ticket not found",
+    "notFoundHint": "Check the ID and try again. IDs are case-insensitive.",
+    "ticketId": "Ticket ID",
+    "statusTimeline": "Status Timeline",
+    "photos": "Photos",
+    "submittedByCitizen": "Submitted by citizen",
+    "beforeWork": "Before work",
+    "afterWork": "After work — officer proof",
+    "viewOnMap": "View on map",
+    "submittedOn": "Submitted on {date}",
+    "slaBreached": "SLA breached — deadline was {date}",
+    "expectedResolution": "Expected resolution by {date}",
+    "priorityLabel": "{priority} Priority"
+  },
+  "priorities": {
+    "urgent": "Urgent",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "transparency": {
+    "badge": "Public Transparency",
+    "title": "Governance at a Glance",
+    "subtitle": "Real-time data on how citizen complaints are being handled by the MLA office.",
+    "totalComplaints": "Total Complaints",
+    "resolved": "Resolved",
+    "inProgress": "In Progress",
+    "resolutionRate": "Resolution Rate",
+    "avgResolutionTime": "Avg. Resolution Time",
+    "days": "{count} days",
+    "slaCompliance": "SLA Compliance",
+    "resolvedWithinDeadline": "Resolved within deadline",
+    "byDepartment": "By Department",
+    "byWard": "By Ward",
+    "noData": "No data yet",
+    "footer": "Data updated in real time · TVK Makkal Sevai — Tamilaga Vettri Kazhagam",
+    "resolvedOf": "{resolved}/{total} resolved ({pct}%)",
+    "wardPct": "{pct}% resolved"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "subtitle": "Official notices and updates from TVK Makkal Sevai constituency office",
+    "emergency": "Emergency Notices",
+    "general": "General Announcements",
+    "urgentNotice": "Urgent Notice",
+    "postedOn": "Posted on {date} at {time}",
+    "office": "TVK Makkal Sevai Office",
+    "noAnnouncements": "No announcements yet",
+    "checkBack": "Check back soon for updates from the office.",
+    "footer": "Tamilaga Vettri Kazhagam — Serving the People"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "escalated": "Escalated",
+    "urgent": "Urgent",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "timeline": {
+    "submitted": "Complaint Submitted",
+    "assigned": "Assigned to Officer",
+    "in_progress": "Work in Progress",
+    "escalated": "Escalated",
+    "urgent": "Marked Urgent",
+    "resolved": "Resolved",
+    "closed": "Closed",
+    "roles": {
+      "system": "System",
+      "citizen": "Citizen",
+      "mla_admin": "MLA Office",
+      "officer": "Officer",
+      "volunteer": "Volunteer"
+    }
+  },
+  "login": {
+    "staffOnly": "Staff Access Only",
+    "appName": "TVK Makkal Sevai",
+    "subtitle": "Sign in to access the staff portal",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "invalidCredentials": "Invalid email or password.",
+    "signIn": "Sign In",
+    "signingIn": "Signing in…",
+    "invitationOnly": "Access is by invitation only. Contact the MLA office if you need an account."
+  },
+  "portal": {
+    "title": "TVK Makkal Sevai — Staff Portal",
+    "publicSite": "Public Site",
+    "publicHome": "Public Home",
+    "signOut": "Sign Out",
+    "signingOut": "Signing out…",
+    "nav": {
+      "dashboard": "Dashboard",
+      "complaints": "Complaints",
+      "escalations": "Escalations",
+      "officers": "Officers",
+      "volunteers": "Volunteers",
+      "broadcasts": "Broadcasts",
+      "analytics": "Analytics",
+      "myTickets": "My Tickets",
+      "submitBehalf": "Submit Behalf"
+    }
+  },
+  "footer": {
+    "tagline": "Tamilaga Vettri Kazhagam — Serving the People",
+    "tamil": "தமிழக வெற்றி கழகம்"
+  },
+  "localeSwitcher": {
+    "label": "தமிழ்"
+  },
+  "chart": {
+    "monthlyTrend": "Monthly Trend",
+    "noData": "No data yet",
+    "submitted": "Submitted",
+    "resolved": "Resolved"
+  }
+}

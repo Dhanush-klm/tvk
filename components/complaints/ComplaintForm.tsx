@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { CategorySelector } from './CategorySelector'
 import { GPSLocationField } from './GPSLocationField'
 import { MediaUploadField } from './MediaUploadField'
@@ -40,6 +41,8 @@ const WARDS = [
 ]
 
 export function ComplaintForm() {
+  const t = useTranslations('complaintForm')
+
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [ward, setWard] = useState('')
@@ -85,7 +88,7 @@ export function ComplaintForm() {
       if (err instanceof ApiError) {
         setError(err.message)
       } else {
-        setError('Something went wrong. Please try again.')
+        setError(t('errorFallback'))
       }
     } finally {
       setSubmitting(false)
@@ -105,31 +108,31 @@ export function ComplaintForm() {
       {/* Personal Details */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
-          Your Details
+          {t('yourDetails')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name <span className="text-red-600">*</span>
+              {t('fullName')} <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
+              placeholder={t('fullNamePlaceholder')}
               required
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mobile Number <span className="text-red-600">*</span>
+              {t('mobileNumber')} <span className="text-red-600">*</span>
             </label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="10-digit mobile number"
+              placeholder={t('mobilePlaceholder')}
               required
               pattern="[0-9]{10}"
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
@@ -138,7 +141,7 @@ export function ComplaintForm() {
         </div>
         <div className="mt-4">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Ward <span className="text-red-600">*</span>
+            {t('ward')} <span className="text-red-600">*</span>
           </label>
           <select
             value={ward}
@@ -146,7 +149,7 @@ export function ComplaintForm() {
             required
             className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
           >
-            <option value="">Select your ward</option>
+            <option value="">{t('wardPlaceholder')}</option>
             {WARDS.map((w) => (
               <option key={w} value={w}>{w}</option>
             ))}
@@ -159,7 +162,7 @@ export function ComplaintForm() {
       {/* Complaint Details */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
-          Complaint Details
+          {t('complaintDetails')}
         </h3>
         <div className="space-y-4">
           <CategorySelector
@@ -170,25 +173,25 @@ export function ComplaintForm() {
           />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subject <span className="text-red-600">*</span>
+              {t('subject')} <span className="text-red-600">*</span>
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Brief subject of your complaint"
+              placeholder={t('subjectPlaceholder')}
               required
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description <span className="text-red-600">*</span>
+              {t('description')} <span className="text-red-600">*</span>
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your complaint in detail…"
+              placeholder={t('descriptionPlaceholder')}
               required
               rows={4}
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C] resize-none"
@@ -202,7 +205,7 @@ export function ComplaintForm() {
       {/* Location */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
-          Location
+          {t('location')}
         </h3>
         <GPSLocationField
           locationText={locationText}
@@ -218,7 +221,7 @@ export function ComplaintForm() {
       {/* Media */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
-          Attachments
+          {t('attachments')}
         </h3>
         <VoiceRecordField
           hasRecording={!!voiceFile}
@@ -240,10 +243,8 @@ export function ComplaintForm() {
         className="w-full bg-[#B71C1C] text-white py-3.5 rounded-md font-semibold text-base hover:bg-[#7F1212] transition-colors disabled:opacity-60"
       >
         {submitting
-          ? files.length > 0
-            ? 'Uploading files…'
-            : 'Submitting…'
-          : 'Submit Complaint'}
+          ? files.length > 0 ? t('uploading') : t('submitting')
+          : t('submit')}
       </button>
     </form>
   )

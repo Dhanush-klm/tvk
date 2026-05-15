@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Mic, Square, Play, Pause, Trash2, CheckCircle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   onRecorded: (file: File) => void
@@ -18,6 +19,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
   const [seconds, setSeconds] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState('')
+  const t = useTranslations('voice')
 
   const mediaRecorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<BlobPart[]>([])
@@ -44,7 +46,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
 
       recorder.ondataavailable = (e) => chunks.current.push(e.data)
       recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop())
+        stream.getTracks().forEach((track) => track.stop())
         const blob = new Blob(chunks.current, { type: 'audio/webm' })
         const file = new File([blob], `voice-complaint-${Date.now()}.webm`, { type: 'audio/webm' })
         if (audioUrl.current) URL.revokeObjectURL(audioUrl.current)
@@ -59,7 +61,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
       maxTimerRef.current = setTimeout(() => stopRecording(), MAX_RECORDING_SECONDS * 1000)
     } catch {
-      setError('Microphone access denied. Please allow microphone and try again.')
+      setError(t('errorMic'))
     }
   }
 
@@ -108,7 +110,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
   return (
     <div className="space-y-3">
       <label className="block text-sm font-medium text-gray-700">
-        Voice Complaint <span className="text-gray-400 font-normal">(optional — record in your own words)</span>
+        {t('label')} <span className="text-gray-400 font-normal">({t('optional')})</span>
       </label>
 
       {state === 'idle' && (
@@ -118,7 +120,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
           className="flex items-center gap-2 px-5 py-3 bg-[#B71C1C] text-white rounded-md text-sm font-medium hover:bg-[#7F1212] transition-colors"
         >
           <Mic className="w-4 h-4" />
-          Start Recording
+          {t('startRecording')}
         </button>
       )}
 
@@ -126,13 +128,13 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
         <div className="flex items-center gap-4 bg-red-50 border border-red-200 rounded-md px-4 py-3">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
           <span className="text-sm font-mono text-red-700 font-semibold">{formatTime(seconds)}</span>
-          <span className="text-sm text-red-600 flex-1">Recording… <span className="text-xs opacity-70">(max 5 min)</span></span>
+          <span className="text-sm text-red-600 flex-1">{t('recording')} <span className="text-xs opacity-70">({t('maxDuration')})</span></span>
           <button
             type="button"
             onClick={stopRecording}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded text-sm font-medium hover:bg-red-700"
           >
-            <Square className="w-3.5 h-3.5" /> Stop
+            <Square className="w-3.5 h-3.5" /> {t('stop')}
           </button>
         </div>
       )}
@@ -141,7 +143,7 @@ export function VoiceRecordField({ onRecorded, onClear, hasRecording }: Props) {
         <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-md px-4 py-3">
           <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />
           <span className="text-sm text-green-700 flex-1 font-medium">
-            Voice recorded ({formatTime(seconds)})
+            {t('voiceRecorded')} ({formatTime(seconds)})
           </span>
           <button
             type="button"

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   defaultValue?: string
@@ -11,6 +12,7 @@ interface Props {
 export function TicketSearchForm({ defaultValue = '' }: Props) {
   const [ticketId, setTicketId] = useState(defaultValue)
   const router = useRouter()
+  const t = useTranslations('track')
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -25,7 +27,7 @@ export function TicketSearchForm({ defaultValue = '' }: Props) {
         type="text"
         value={ticketId}
         onChange={(e) => setTicketId(e.target.value)}
-        placeholder="e.g. TVK-EB-2026-001234"
+        placeholder={t('searchPlaceholder')}
         className="flex-1 border border-gray-300 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C] uppercase placeholder:normal-case"
       />
       <button
@@ -33,7 +35,7 @@ export function TicketSearchForm({ defaultValue = '' }: Props) {
         className="flex items-center gap-2 bg-[#B71C1C] text-white px-5 py-3 rounded-md text-sm font-semibold hover:bg-[#7F1212] transition-colors"
       >
         <Search className="w-4 h-4" />
-        Track
+        {t('trackButton')}
       </button>
     </form>
   )
