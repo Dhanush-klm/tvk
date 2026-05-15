@@ -7,7 +7,6 @@ import { listOfficers } from '@/lib/services/officers'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { StatusTimeline } from '@/components/complaints/StatusTimeline'
 import { AssignOfficerForm } from '@/components/complaints/AssignOfficerForm'
-import { StatusUpdateForm } from '@/components/complaints/StatusUpdateForm'
 
 const DEPT_LABEL: Record<string, string> = {
   health: 'Health', eb: 'EB', pwd: 'PWD', metro: 'Metro', corporation: 'Corporation',
@@ -164,15 +163,6 @@ export default async function ComplaintDetailPage({ params }: Props) {
               currentOfficerId={complaint.assigned_officer_id}
               currentOfficerName={complaint.assigned_officer_name}
             />
-          </div>
-
-          {/* Update Status */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-1">Update Status</h3>
-            <p className="text-xs text-gray-400 mb-3">
-              Current: <span className="font-semibold text-gray-600">{complaint.status.replace('_', ' ')}</span>
-            </p>
-            <StatusUpdateForm ticketId={complaint.ticket_id} currentStatus={complaint.status} />
           </div>
 
         </div>
