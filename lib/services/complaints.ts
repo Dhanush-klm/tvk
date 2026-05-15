@@ -71,7 +71,7 @@ export async function trackComplaint(
 
   const { data: history } = await supabase
     .from('status_history')
-    .select('status, note, changed_at, changed_by_role')
+    .select('to_status, note, changed_at, changed_by_role')
     .eq('complaint_id', ticketId)
     .order('changed_at', { ascending: true })
 
@@ -82,7 +82,12 @@ export async function trackComplaint(
 
   return {
     ...complaint,
-    status_history: history ?? [],
+    status_history: (history ?? []).map((h) => ({
+      status: h.to_status as import('@/lib/api/types').ComplaintStatus,
+      note: h.note,
+      changed_at: h.changed_at,
+      changed_by_role: h.changed_by_role,
+    })),
     media: media ?? [],
   }
 }
