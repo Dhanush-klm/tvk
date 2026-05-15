@@ -10,33 +10,36 @@ import {
 import { TVKLogo } from './TVKLogo'
 import { createClient } from '@/lib/supabase/client'
 
-const NAV = [
-  { label: 'Dashboard',   href: '/portal/dashboard',   icon: LayoutDashboard },
-  { label: 'Complaints',  href: '/portal/complaints',  icon: FileText },
-  { label: 'Escalations', href: '/portal/escalations', icon: AlertTriangle },
-  { label: 'Officers',    href: '/portal/officers',    icon: Users },
-  { label: 'Volunteers',  href: '/portal/volunteers',  icon: UserCheck },
-  { label: 'Broadcasts',  href: '/portal/broadcasts',  icon: Megaphone },
-  { label: 'My Tickets',    href: '/portal/my-tickets',    icon: ClipboardList },
-  { label: 'Submit Behalf', href: '/portal/submit-behalf', icon: HandHeart },
-  { label: 'Analytics',     href: '/portal/analytics',     icon: BarChart2 },
+type Role = 'mla_admin' | 'officer' | 'volunteer'
+
+const NAV: { label: string; href: string; icon: React.ElementType; roles: Role[] }[] = [
+  { label: 'Dashboard',    href: '/portal/dashboard',    icon: LayoutDashboard, roles: ['mla_admin'] },
+  { label: 'Complaints',   href: '/portal/complaints',   icon: FileText,        roles: ['mla_admin'] },
+  { label: 'Escalations',  href: '/portal/escalations',  icon: AlertTriangle,   roles: ['mla_admin'] },
+  { label: 'Officers',     href: '/portal/officers',     icon: Users,           roles: ['mla_admin'] },
+  { label: 'Volunteers',   href: '/portal/volunteers',   icon: UserCheck,       roles: ['mla_admin'] },
+  { label: 'Broadcasts',   href: '/portal/broadcasts',   icon: Megaphone,       roles: ['mla_admin'] },
+  { label: 'Analytics',    href: '/portal/analytics',    icon: BarChart2,       roles: ['mla_admin'] },
+  { label: 'My Tickets',   href: '/portal/my-tickets',   icon: ClipboardList,   roles: ['officer'] },
+  { label: 'Submit Behalf',href: '/portal/submit-behalf',icon: HandHeart,       roles: ['volunteer'] },
 ]
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   const pathname = usePathname()
+  const visibleNav = NAV.filter((item) => item.roles.includes(role))
 
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="px-5 py-5 border-b border-[#7F1212]">
-        <Link href="/portal/dashboard" onClick={onNavigate}>
+        <Link href={role === 'officer' ? '/portal/my-tickets' : role === 'volunteer' ? '/portal/submit-behalf' : '/portal/dashboard'} onClick={onNavigate}>
           <TVKLogo size="md" />
         </Link>
       </div>
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {NAV.map(({ label, href, icon: Icon }) => {
+        {visibleNav.map(({ label, href, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link
@@ -98,7 +101,7 @@ function LogoutButton() {
   )
 }
 
-export function PortalShell({ children }: { children: React.ReactNode }) {
+export function PortalShell({ children, role }: { children: React.ReactNode; role: Role }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   // Close drawer on route change
@@ -116,7 +119,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col bg-[#B71C1C] shrink-0">
-        <SidebarContent />
+        <SidebarContent role={role} />
       </aside>
 
       {/* Mobile drawer overlay */}
@@ -137,7 +140,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         >
           <X className="w-5 h-5" />
         </button>
-        <SidebarContent onNavigate={() => setDrawerOpen(false)} />
+        <SidebarContent role={role} onNavigate={() => setDrawerOpen(false)} />
       </aside>
 
       {/* Main area */}
