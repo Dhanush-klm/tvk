@@ -42,7 +42,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <Link
               key={href}
               href={href}
-              prefetch={false}
               onClick={onNavigate}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors ${
                 active
