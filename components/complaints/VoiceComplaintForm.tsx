@@ -6,9 +6,12 @@ import { useTranslations } from 'next-intl'
 import { STTField } from './STTField'
 import { voiceComplaintsApi, ApiError } from '@/lib/api'
 
-const WARDS = [
-  'Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5',
-  'Ward 6', 'Ward 7', 'Ward 8', 'Ward 9', 'Ward 10',
+const MADURAVOYAL_AREAS = [
+  'Maduravoyal', 'Mogappair East', 'Mogappair West', 'Alapakkam',
+  'Ramapuram', 'Virugambakkam', 'Saligramam', 'Valasaravakkam',
+  'Porur', 'Koyambedu', 'Thirumangalam', 'Aminjikarai',
+  'Arumbakkam', 'Anna Nagar West Extension', 'Padi', 'Nerkundram',
+  'Ayanambakkam', 'Vanagaram', 'Kamaraj Nagar', 'Nehru Nagar (Mogappair)',
 ]
 
 export function VoiceComplaintForm() {
@@ -120,15 +123,15 @@ export function VoiceComplaintForm() {
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{tForm('ward')}</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{tForm('area')}</label>
           <select
             value={ward}
             onChange={(e) => setWard(e.target.value)}
             className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
           >
-            <option value="">{tForm('wardPlaceholder')}</option>
-            {WARDS.map((w) => (
-              <option key={w} value={w}>{w}</option>
+            <option value="">{tForm('areaPlaceholder')}</option>
+            {MADURAVOYAL_AREAS.map((a) => (
+              <option key={a} value={a}>{a}</option>
             ))}
           </select>
         </div>
