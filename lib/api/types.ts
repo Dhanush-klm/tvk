@@ -23,6 +23,7 @@ export type MediaType = 'photo' | 'video' | 'voice' | 'before' | 'proof'
 export interface SubmitComplaintRequest {
   submitter_name: string
   submitter_phone: string
+  door_no?: string
   ward: string
   department: Department
   category: string
@@ -52,6 +53,7 @@ export interface TrackComplaintResponse {
   created_at: string
   sla_deadline: string
   resolved_at: string | null
+  door_no: string | null
   location_text: string | null
   gps_lat: number | null
   gps_lng: number | null
@@ -85,6 +87,7 @@ export interface Complaint {
   language: 'en' | 'ta'
   submitter_name: string
   submitter_phone: string
+  door_no: string | null
   location_text: string | null
   gps_lat: number | null
   gps_lng: number | null

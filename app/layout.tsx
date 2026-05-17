@@ -8,8 +8,8 @@ const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'TVK Makkal Sevai | TVK மக்கள் சேவை',
-  description: 'Submit and track grievances with your MLA office',
+  title: 'TVK Makkal Sevai — Maduravoyal | TVK மக்கள் சேவை — மதுரவாயல்',
+  description: 'Submit and track grievances with the Maduravoyal MLA constituency office.',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

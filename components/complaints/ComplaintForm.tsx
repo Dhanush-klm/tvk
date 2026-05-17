@@ -35,9 +35,28 @@ async function uploadFiles(complaintId: string, files: File[]) {
   }
 }
 
-const WARDS = [
-  'Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5',
-  'Ward 6', 'Ward 7', 'Ward 8', 'Ward 9', 'Ward 10',
+// Maduravoyal constituency areas (Greater Chennai Corporation)
+const MADURAVOYAL_AREAS = [
+  'Maduravoyal',
+  'Mogappair East',
+  'Mogappair West',
+  'Alapakkam',
+  'Ramapuram',
+  'Virugambakkam',
+  'Saligramam',
+  'Valasaravakkam',
+  'Porur',
+  'Koyambedu',
+  'Thirumangalam',
+  'Aminjikarai',
+  'Arumbakkam',
+  'Anna Nagar West Extension',
+  'Padi',
+  'Nerkundram',
+  'Ayanambakkam',
+  'Vanagaram',
+  'Kamaraj Nagar',
+  'Nehru Nagar (Mogappair)',
 ]
 
 export function ComplaintForm() {
@@ -45,6 +64,7 @@ export function ComplaintForm() {
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [doorNo, setDoorNo] = useState('')
   const [ward, setWard] = useState('')
   const [department, setDepartment] = useState<Department | ''>('')
   const [category, setCategory] = useState('')
@@ -69,6 +89,7 @@ export function ComplaintForm() {
       const data = await publicApi.submit({
         submitter_name: name,
         submitter_phone: phone,
+        door_no: doorNo || undefined,
         ward,
         department,
         category,
@@ -96,7 +117,7 @@ export function ComplaintForm() {
   }
 
   function reset() {
-    setName(''); setPhone(''); setWard(''); setDepartment(''); setCategory('')
+    setName(''); setPhone(''); setDoorNo(''); setWard(''); setDepartment(''); setCategory('')
     setTitle(''); setDescription(''); setLocationText(''); setGpsLat(null)
     setGpsLng(null); setFiles([]); setVoiceFile(null); setError(''); setResult(null)
   }
@@ -105,7 +126,8 @@ export function ComplaintForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Personal Details */}
+
+      {/* 1. Personal Details */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
           {t('yourDetails')}
@@ -141,25 +163,55 @@ export function ComplaintForm() {
         </div>
         <div className="mt-4">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            {t('ward')} <span className="text-red-600">*</span>
+            {t('doorNo')}
           </label>
-          <select
-            value={ward}
-            onChange={(e) => setWard(e.target.value)}
-            required
+          <input
+            type="text"
+            value={doorNo}
+            onChange={(e) => setDoorNo(e.target.value)}
+            placeholder={t('doorNoPlaceholder')}
             className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
-          >
-            <option value="">{t('wardPlaceholder')}</option>
-            {WARDS.map((w) => (
-              <option key={w} value={w}>{w}</option>
-            ))}
-          </select>
+          />
         </div>
       </section>
 
       <hr className="border-gray-200" />
 
-      {/* Complaint Details */}
+      {/* 2. Location */}
+      <section>
+        <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
+          {t('location')}
+        </h3>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {t('area')} <span className="text-red-600">*</span>
+            </label>
+            <select
+              value={ward}
+              onChange={(e) => setWard(e.target.value)}
+              required
+              className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
+            >
+              <option value="">{t('areaPlaceholder')}</option>
+              {MADURAVOYAL_AREAS.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </div>
+          <GPSLocationField
+            locationText={locationText}
+            gpsLat={gpsLat}
+            gpsLng={gpsLng}
+            onLocationTextChange={setLocationText}
+            onGpsCapture={(lat, lng) => { setGpsLat(lat); setGpsLng(lng) }}
+          />
+        </div>
+      </section>
+
+      <hr className="border-gray-200" />
+
+      {/* 3. Complaint Details */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
           {t('complaintDetails')}
@@ -202,23 +254,7 @@ export function ComplaintForm() {
 
       <hr className="border-gray-200" />
 
-      {/* Location */}
-      <section>
-        <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
-          {t('location')}
-        </h3>
-        <GPSLocationField
-          locationText={locationText}
-          gpsLat={gpsLat}
-          gpsLng={gpsLng}
-          onLocationTextChange={setLocationText}
-          onGpsCapture={(lat, lng) => { setGpsLat(lat); setGpsLng(lng) }}
-        />
-      </section>
-
-      <hr className="border-gray-200" />
-
-      {/* Media */}
+      {/* 4. Attachments */}
       <section>
         <h3 className="text-sm font-semibold text-[#B71C1C] uppercase tracking-wide mb-3">
           {t('attachments')}

@@ -54,13 +54,27 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">{t('label')}</label>
+      {/* Text address input — primary */}
+      <input
+        type="text"
+        value={locationText}
+        onChange={(e) => onLocationTextChange(e.target.value)}
+        placeholder={t('addressPlaceholder')}
+        className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
+      />
+
+      {/* GPS — optional */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 border-t border-gray-200" />
+        <span className="text-xs text-gray-400">or pin on map</span>
+        <div className="flex-1 border-t border-gray-200" />
+      </div>
 
       <button
         type="button"
         onClick={captureGPS}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2.5 border-2 border-[#B71C1C] text-[#B71C1C] rounded-md text-sm font-medium hover:bg-[#B71C1C] hover:text-white transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-600 rounded-md text-sm hover:border-[#B71C1C] hover:text-[#B71C1C] transition-colors disabled:opacity-50"
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
         {loading ? t('gettingLocation') : t('useMyLocation')}
@@ -77,14 +91,6 @@ export function GPSLocationField({ locationText, gpsLat, gpsLng, onLocationTextC
           {error}
         </div>
       )}
-
-      <input
-        type="text"
-        value={locationText}
-        onChange={(e) => onLocationTextChange(e.target.value)}
-        placeholder={t('addressPlaceholder')}
-        className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
-      />
     </div>
   )
 }

@@ -34,6 +34,7 @@ export async function submitComplaint(
       language: data.language,
       submitter_name: data.submitter_name,
       submitter_phone: data.submitter_phone,
+      door_no: data.door_no ?? null,
       location_text: data.location_text ?? null,
       gps_lat: data.gps_lat ?? null,
       gps_lng: data.gps_lng ?? null,
@@ -62,7 +63,7 @@ export async function trackComplaint(
     .select(`
       ticket_id, title, department, category, ward,
       status, priority, created_at, sla_deadline,
-      resolved_at, location_text, gps_lat, gps_lng
+      resolved_at, door_no, location_text, gps_lat, gps_lng
     `)
     .eq('ticket_id', ticketId)
     .single()

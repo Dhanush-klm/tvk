@@ -6,9 +6,9 @@
     "staffLogin": "Staff Login"
   },
   "home": {
-    "badge": "MLA Constituency Office",
-    "title": "Submit Your Complaint",
-    "subtitle": "Share your grievance with the MLA office. We will route it to the right department and keep you updated.",
+    "badge": "Maduravoyal MLA Constituency",
+    "title": "Report an Issue — Maduravoyal",
+    "subtitle": "Submit your grievance to the Maduravoyal MLA office. We route it to the right department and keep you updated.",
     "formTitle": "New Complaint",
     "formSubtitle": "Fill in the details below. You will receive a ticket ID on submission.",
     "tabType": "Type Complaint",
@@ -28,12 +28,14 @@
     "attachments": "Attachments",
     "fullName": "Full Name",
     "mobileNumber": "Mobile Number",
-    "ward": "Ward",
+    "doorNo": "Door / House No.",
+    "area": "Area / Ward",
     "subject": "Subject",
     "description": "Description",
     "fullNamePlaceholder": "Your full name",
     "mobilePlaceholder": "10-digit mobile number",
-    "wardPlaceholder": "Select your ward",
+    "doorNoPlaceholder": "e.g. 12A, 3rd Street (optional)",
+    "areaPlaceholder": "Select your area in Maduravoyal",
     "subjectPlaceholder": "Brief subject of your complaint",
     "descriptionPlaceholder": "Describe your complaint in detail…",
     "inputModeType": "Type",
@@ -227,8 +229,8 @@
     "invitationOnly": "Access is by invitation only. Contact the MLA office if you need an account."
   },
   "footer": {
-    "tagline": "Tamilaga Vettri Kazhagam — Serving the People",
-    "tamil": "தமிழக வெற்றி கழகம்"
+    "tagline": "Tamilaga Vettri Kazhagam — Serving the People · Maduravoyal Constituency",
+    "tamil": "தமிழக வெற்றி கழகம் — மதுரவாயல் தொகுதி"
   },
   "localeSwitcher": {
     "label": "தமிழ்"

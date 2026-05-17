@@ -124,6 +124,12 @@ export default async function ComplaintDetailPage({ params }: Props) {
         <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4 text-sm text-gray-600">
           <span className="flex items-center gap-1.5"><User className="w-4 h-4 text-gray-400" />{complaint.submitter_name}</span>
           <span className="flex items-center gap-1.5"><Phone className="w-4 h-4 text-gray-400" />{complaint.submitter_phone}</span>
+          {complaint.door_no && (
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-gray-400" />
+              <span className="text-gray-500 text-xs">Door:</span> {complaint.door_no}
+            </span>
+          )}
           {(complaint.location_text || complaint.gps_lat) && (
             <span className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-gray-400" />
