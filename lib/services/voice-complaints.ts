@@ -10,6 +10,7 @@ export async function submitVoiceComplaint(
     .insert({
       submitter_name: input.submitter_name ?? null,
       submitter_phone: input.submitter_phone ?? null,
+      door_no: input.door_no ?? null,
       ward: input.ward ?? null,
       transcript: input.transcript,
       language: input.language,

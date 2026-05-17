@@ -186,6 +186,7 @@ export interface CreateBroadcastInput {
 export interface SubmitVoiceComplaintRequest {
   submitter_name?: string
   submitter_phone?: string
+  door_no?: string
   ward?: string
   transcript: string
   language: 'ta' | 'en'
@@ -199,6 +200,7 @@ export interface VoiceComplaint {
   id: string
   submitter_name: string | null
   submitter_phone: string | null
+  door_no: string | null
   ward: string | null
   transcript: string
   language: 'ta' | 'en'

@@ -20,6 +20,7 @@ export function VoiceComplaintForm() {
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [doorNo, setDoorNo] = useState('')
   const [ward, setWard] = useState('')
   const [transcript, setTranscript] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -42,6 +43,7 @@ export function VoiceComplaintForm() {
       await voiceComplaintsApi.submit({
         submitter_name: name || undefined,
         submitter_phone: phone || undefined,
+        door_no: doorNo || undefined,
         ward: ward || undefined,
         transcript,
         language: lang,
@@ -59,7 +61,7 @@ export function VoiceComplaintForm() {
   }
 
   function reset() {
-    setName(''); setPhone(''); setWard(''); setTranscript('')
+    setName(''); setPhone(''); setDoorNo(''); setWard(''); setTranscript('')
     setError(''); setSubmitted(false); setLang('ta')
   }
 
@@ -121,6 +123,16 @@ export function VoiceComplaintForm() {
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
             />
           </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{tForm('doorNo')}</label>
+          <input
+            type="text"
+            value={doorNo}
+            onChange={(e) => setDoorNo(e.target.value)}
+            placeholder={tForm('doorNoPlaceholder')}
+            className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
+          />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">{tForm('area')}</label>
