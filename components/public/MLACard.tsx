@@ -31,7 +31,7 @@ export function MLACard() {
         <div className="space-y-1.5 text-sm text-gray-600">
           <div className="flex items-start gap-2 justify-center sm:justify-start">
             <MapPin className="w-4 h-4 text-[#B71C1C] shrink-0 mt-0.5" />
-            <span>Rohini SilverScreens, 145, Poonamallee High Rd, Koyambedu, Chennai — 600107</span>
+            <span className="text-gray-400 italic text-xs">Office location coming soon</span>
           </div>
           <div className="flex items-center gap-2 justify-center sm:justify-start">
             <Phone className="w-4 h-4 text-[#B71C1C] shrink-0" />
