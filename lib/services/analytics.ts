@@ -146,6 +146,86 @@ export async function getMostDelayedDepartments(): Promise<DelayedDepartment[]> 
     .sort((a, b) => (b.avg_resolution_days ?? 0) - (a.avg_resolution_days ?? 0))
 }
 
+export interface OfficerResponsivenessData {
+  officer_id: string
+  officer_name: string
+  avg_response_hours: number | null
+  ticket_count: number
+}
+
+export async function getOfficerResponsiveness(): Promise<OfficerResponsivenessData[]> {
+  const supabase = createServerClient()
+
+  const { data: officers } = await supabase
+    .from('officers')
+    .select('id, name')
+    .order('name')
+
+  if (!officers || officers.length === 0) return []
+
+  const { data: complaints } = await supabase
+    .from('complaints')
+    .select('ticket_id, assigned_officer_id')
+    .not('assigned_officer_id', 'is', null)
+
+  if (!complaints || complaints.length === 0) {
+    return officers.map((o) => ({ officer_id: o.id, officer_name: o.name, avg_response_hours: null, ticket_count: 0 }))
+  }
+
+  const ticketIds = complaints.map((c) => c.ticket_id)
+
+  const { data: history } = await supabase
+    .from('status_history')
+    .select('complaint_id, to_status, changed_at')
+    .in('complaint_id', ticketIds)
+    .in('to_status', ['assigned', 'in_progress'])
+    .order('changed_at', { ascending: true })
+
+  // officer id → ticket ids
+  const officerTickets = new Map<string, string[]>()
+  for (const c of complaints) {
+    if (!c.assigned_officer_id) continue
+    const arr = officerTickets.get(c.assigned_officer_id) ?? []
+    arr.push(c.ticket_id)
+    officerTickets.set(c.assigned_officer_id, arr)
+  }
+
+  // ticket id → sorted history entries
+  const ticketHistory = new Map<string, { to_status: string; changed_at: string }[]>()
+  for (const h of history ?? []) {
+    const arr = ticketHistory.get(h.complaint_id) ?? []
+    arr.push(h)
+    ticketHistory.set(h.complaint_id, arr)
+  }
+
+  function getResponseMs(ticketId: string): number | null {
+    const entries = ticketHistory.get(ticketId) ?? []
+    let lastAssignedAt: number | null = null
+    for (const e of entries) {
+      if (e.to_status === 'assigned') lastAssignedAt = new Date(e.changed_at).getTime()
+    }
+    if (!lastAssignedAt) return null
+    for (const e of entries) {
+      if (e.to_status === 'in_progress' && new Date(e.changed_at).getTime() > lastAssignedAt) {
+        return new Date(e.changed_at).getTime() - lastAssignedAt
+      }
+    }
+    return null
+  }
+
+  return officers.map((officer) => {
+    const tickets = officerTickets.get(officer.id) ?? []
+    const times = tickets.map(getResponseMs).filter((v): v is number => v !== null)
+    const avgMs = times.length > 0 ? times.reduce((a, b) => a + b, 0) / times.length : null
+    return {
+      officer_id: officer.id,
+      officer_name: officer.name,
+      ticket_count: tickets.length,
+      avg_response_hours: avgMs !== null ? Math.round(avgMs / 360000) / 10 : null,
+    }
+  })
+}
+
 const PENDING_STATUSES = ['received', 'assigned', 'in_progress', 'escalated', 'urgent']
 const RESOLVED_STATUSES = ['resolved', 'closed']
 

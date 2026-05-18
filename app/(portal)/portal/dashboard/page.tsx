@@ -5,12 +5,14 @@ import { ComplaintsByDepartment } from '@/components/analytics/ComplaintsByDepar
 import { ComplaintsByWard } from '@/components/analytics/ComplaintsByWard'
 import { RecentComplaints } from '@/components/analytics/RecentComplaints'
 import { MostDelayedDepartment } from '@/components/analytics/MostDelayedDepartment'
-import { getDashboardMetrics, getMostDelayedDepartments } from '@/lib/services/analytics'
+import { OfficerResponsiveness } from '@/components/analytics/OfficerResponsiveness'
+import { getDashboardMetrics, getMostDelayedDepartments, getOfficerResponsiveness } from '@/lib/services/analytics'
 
 export default async function DashboardPage() {
-  const [metrics, delayedDepts] = await Promise.all([
+  const [metrics, delayedDepts, officerStats] = await Promise.all([
     getDashboardMetrics(),
     getMostDelayedDepartments(),
+    getOfficerResponsiveness(),
   ])
 
   return (
@@ -30,9 +32,10 @@ export default async function DashboardPage() {
         <ComplaintsByWard data={metrics.by_ward} />
       </div>
 
-      {/* Most delayed department */}
+      {/* Most delayed + Officer responsiveness */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <MostDelayedDepartment data={delayedDepts} />
+        <OfficerResponsiveness data={officerStats} />
       </div>
 
       {/* Recent complaints */}
