@@ -81,8 +81,16 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
   )
 }
 
-function NotificationBell() {
+const NOTIFICATION_REDIRECT: Record<Role, string> = {
+  mla_admin: '/portal/escalations',
+  officer:   '/portal/my-tickets',
+  volunteer: '/portal/submit-behalf',
+}
+
+function NotificationBell({ role }: { role: Role }) {
+  const router = useRouter()
   const [count, setCount] = useState(0)
+  const [showEmpty, setShowEmpty] = useState(false)
 
   async function refresh() {
     try {
@@ -100,28 +108,41 @@ function NotificationBell() {
   }, [])
 
   async function handleClick() {
-    if (count === 0) return
+    if (count === 0) {
+      setShowEmpty(true)
+      setTimeout(() => setShowEmpty(false), 2000)
+      return
+    }
     try {
       await notificationsApi.markAllRead()
       setCount(0)
     } catch {
       // silently ignore
     }
+    router.push(NOTIFICATION_REDIRECT[role])
   }
 
   return (
-    <button
-      onClick={handleClick}
-      aria-label="Notifications"
-      className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-[#B71C1C] transition-colors"
-    >
-      <Bell className="w-5 h-5" />
-      {count > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[#B71C1C] text-white text-[10px] font-bold leading-none">
-          {count > 99 ? '99+' : count}
-        </span>
+    <div className="relative">
+      <button
+        onClick={handleClick}
+        aria-label="Notifications"
+        className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-[#B71C1C] transition-colors"
+      >
+        <Bell className="w-5 h-5" />
+        {count > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[#B71C1C] text-white text-[10px] font-bold leading-none">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </button>
+      {showEmpty && (
+        <div className="absolute right-0 top-full mt-2 w-44 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 shadow-lg z-50 whitespace-nowrap">
+          No new notifications
+          <div className="absolute -top-1 right-3 w-2 h-2 bg-gray-800 rotate-45" />
+        </div>
       )}
-    </button>
+    </div>
   )
 }
 
@@ -214,7 +235,7 @@ export function PortalShell({ children, role }: { children: React.ReactNode; rol
           </div>
           <div className="flex items-center gap-2">
             <LocaleSwitcher variant="dark" />
-            <NotificationBell />
+            <NotificationBell role={role} />
             <Link
               href="/"
               prefetch={false}
