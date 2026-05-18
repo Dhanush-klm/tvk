@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
+import { useState, useEffect, useTransition, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -81,51 +81,90 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
   )
 }
 
-const NOTIFICATION_REDIRECT: Record<Role, string> = {
-  mla_admin: '/portal/escalations',
-  officer:   '/portal/my-tickets',
-  volunteer: '/portal/submit-behalf',
+const TICKET_LINK: Record<Role, (ticketId: string) => string> = {
+  mla_admin: (id) => `/portal/complaints/${id}`,
+  officer:   (id) => `/portal/my-tickets/${id}`,
+  volunteer: (_id) => '/portal/submit-behalf',
+}
+
+const TICKET_RE = /TVK-[A-Z]+-\d+-\d+/
+
+function timeAgo(dateStr: string): string {
+  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000)
+  if (diff < 60)   return 'just now'
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
+  return `${Math.floor(diff / 86400)}d ago`
 }
 
 function NotificationBell({ role }: { role: Role }) {
   const router = useRouter()
   const [count, setCount] = useState(0)
-  const [showEmpty, setShowEmpty] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [items, setItems] = useState<import('@/lib/api/types').Notification[]>([])
+  const [loading, setLoading] = useState(false)
+  const wrapperRef = useRef<HTMLDivElement>(null)
 
-  async function refresh() {
+  async function refreshCount() {
     try {
       const res = await notificationsApi.getUnreadCount()
       setCount(res.count)
-    } catch {
-      // silently ignore
-    }
+    } catch { /* silently ignore */ }
   }
 
   useEffect(() => {
-    refresh()
-    const id = setInterval(refresh, 60_000)
+    refreshCount()
+    const id = setInterval(refreshCount, 60_000)
     return () => clearInterval(id)
   }, [])
 
-  async function handleClick() {
-    if (count === 0) {
-      setShowEmpty(true)
-      setTimeout(() => setShowEmpty(false), 2000)
-      return
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
     }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
+
+  async function handleBellClick() {
+    if (open) { setOpen(false); return }
+    setOpen(true)
+    setLoading(true)
+    try {
+      const list = await notificationsApi.getList()
+      setItems(list)
+    } catch { /* silently ignore */ }
+    finally { setLoading(false) }
+  }
+
+  async function handleItemClick(item: import('@/lib/api/types').Notification) {
+    setOpen(false)
+    if (!item.read) {
+      try {
+        await notificationsApi.markOneRead(item.id)
+        setCount((c) => Math.max(0, c - 1))
+      } catch { /* silently ignore */ }
+    }
+    const match = item.message.match(TICKET_RE)
+    router.push(match ? TICKET_LINK[role](match[0]) : TICKET_LINK[role](''))
+  }
+
+  async function handleMarkAll() {
+    setOpen(false)
     try {
       await notificationsApi.markAllRead()
       setCount(0)
-    } catch {
-      // silently ignore
-    }
-    router.push(NOTIFICATION_REDIRECT[role])
+      setItems((prev) => prev.map((n) => ({ ...n, read: true })))
+    } catch { /* silently ignore */ }
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={wrapperRef}>
       <button
-        onClick={handleClick}
+        onClick={handleBellClick}
         aria-label="Notifications"
         className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-[#B71C1C] transition-colors"
       >
@@ -136,10 +175,44 @@ function NotificationBell({ role }: { role: Role }) {
           </span>
         )}
       </button>
-      {showEmpty && (
-        <div className="absolute right-0 top-full mt-2 w-44 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 shadow-lg z-50 whitespace-nowrap">
-          No new notifications
-          <div className="absolute -top-1 right-3 w-2 h-2 bg-gray-800 rotate-45" />
+
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+            <span className="text-sm font-semibold text-gray-800">Notifications</span>
+            {count > 0 && (
+              <button onClick={handleMarkAll} className="text-xs text-[#B71C1C] hover:underline font-medium">
+                Mark all read
+              </button>
+            )}
+          </div>
+
+          {/* List */}
+          <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
+            {loading && (
+              <div className="px-4 py-6 text-center text-xs text-gray-400">Loading…</div>
+            )}
+            {!loading && items.length === 0 && (
+              <div className="px-4 py-6 text-center text-xs text-gray-400">No notifications yet</div>
+            )}
+            {!loading && items.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleItemClick(item)}
+                className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors ${!item.read ? 'bg-red-50/40' : ''}`}
+              >
+                <div className="flex items-start gap-2">
+                  {!item.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-[#B71C1C] shrink-0" />}
+                  {item.read  && <span className="mt-1.5 w-2 h-2 rounded-full bg-transparent shrink-0" />}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-gray-700 leading-relaxed">{item.message}</p>
+                    <p className="text-[10px] text-gray-400 mt-0.5">{timeAgo(item.created_at)}</p>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

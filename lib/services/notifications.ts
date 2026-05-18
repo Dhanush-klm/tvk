@@ -1,5 +1,29 @@
 import { createServerClient } from '@/lib/supabase/server'
 
+export async function getRecentNotifications(
+  userId: string,
+  role: string,
+  limit = 8,
+): Promise<{ id: string; message: string; read: boolean; created_at: string }[]> {
+  const supabase = createServerClient()
+  const { data } = await supabase
+    .from('notifications')
+    .select('id, message, read, created_at')
+    .eq('recipient_role', role)
+    .or(`recipient_id.is.null,recipient_id.eq.${userId}`)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return data ?? []
+}
+
+export async function markOneRead(notificationId: string): Promise<void> {
+  const supabase = createServerClient()
+  await supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('id', notificationId)
+}
+
 export async function createNotification(
   role: string,
   message: string,
