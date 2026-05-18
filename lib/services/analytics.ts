@@ -103,6 +103,49 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
   return { total, resolved, sla_breached, avg_resolution_days, sla_compliance_pct, by_department, by_ward, top_categories, monthly_trend }
 }
 
+export interface DelayedDepartment {
+  department: string
+  avg_resolution_days: number | null
+  sla_breached: number
+  total: number
+}
+
+export async function getMostDelayedDepartments(): Promise<DelayedDepartment[]> {
+  const supabase = createServerClient()
+
+  const { data: rows } = await supabase
+    .from('complaints')
+    .select('department, status, created_at, resolved_at, sla_deadline')
+
+  const all = rows ?? []
+  const now = new Date()
+
+  const deptMap = new Map<string, { total: number; sla_breached: number; resolution_ms: number[]; }>()
+
+  for (const r of all) {
+    const d = deptMap.get(r.department) ?? { total: 0, sla_breached: 0, resolution_ms: [] }
+    d.total++
+    if (!['resolved', 'closed'].includes(r.status) && new Date(r.sla_deadline) < now) {
+      d.sla_breached++
+    }
+    if (r.resolved_at) {
+      d.resolution_ms.push(new Date(r.resolved_at).getTime() - new Date(r.created_at).getTime())
+    }
+    deptMap.set(r.department, d)
+  }
+
+  return Array.from(deptMap.entries())
+    .map(([department, v]) => ({
+      department,
+      total: v.total,
+      sla_breached: v.sla_breached,
+      avg_resolution_days: v.resolution_ms.length > 0
+        ? Math.round(v.resolution_ms.reduce((a, b) => a + b, 0) / v.resolution_ms.length / 86400000)
+        : null,
+    }))
+    .sort((a, b) => (b.avg_resolution_days ?? 0) - (a.avg_resolution_days ?? 0))
+}
+
 const PENDING_STATUSES = ['received', 'assigned', 'in_progress', 'escalated', 'urgent']
 const RESOLVED_STATUSES = ['resolved', 'closed']
 

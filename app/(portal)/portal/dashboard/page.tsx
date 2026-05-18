@@ -4,10 +4,14 @@ import { DashboardKPIs } from '@/components/analytics/DashboardKPIs'
 import { ComplaintsByDepartment } from '@/components/analytics/ComplaintsByDepartment'
 import { ComplaintsByWard } from '@/components/analytics/ComplaintsByWard'
 import { RecentComplaints } from '@/components/analytics/RecentComplaints'
-import { getDashboardMetrics } from '@/lib/services/analytics'
+import { MostDelayedDepartment } from '@/components/analytics/MostDelayedDepartment'
+import { getDashboardMetrics, getMostDelayedDepartments } from '@/lib/services/analytics'
 
 export default async function DashboardPage() {
-  const metrics = await getDashboardMetrics()
+  const [metrics, delayedDepts] = await Promise.all([
+    getDashboardMetrics(),
+    getMostDelayedDepartments(),
+  ])
 
   return (
     <div className="space-y-6">
@@ -24,6 +28,11 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ComplaintsByDepartment data={metrics.by_department} />
         <ComplaintsByWard data={metrics.by_ward} />
+      </div>
+
+      {/* Most delayed department */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <MostDelayedDepartment data={delayedDepts} />
       </div>
 
       {/* Recent complaints */}
