@@ -216,6 +216,7 @@
   },
   "status": {
     "received": "Received",
+    "submitted": "Received",
     "assigned": "Assigned",
     "in_progress": "In Progress",
     "escalated": "Escalated",
@@ -225,6 +226,7 @@
   },
   "timeline": {
     "received": "Complaint Received",
+    "submitted": "Complaint Received",
     "assigned": "Assigned to Officer",
     "in_progress": "Work in Progress",
     "escalated": "Escalated",
