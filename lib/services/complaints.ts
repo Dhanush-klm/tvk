@@ -232,6 +232,76 @@ export async function updateComplaintStatus(
   }
 }
 
+export async function closeComplaint(ticketId: string, note: string | null): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  if (!complaint) throw new Error('Complaint not found')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ status: 'closed' })
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  await supabase.from('status_history').insert({
+    complaint_id: ticketId,
+    from_status: complaint.status,
+    to_status: 'closed',
+    changed_by_role: 'mla_admin',
+    note: note || 'Verified and closed by MLA office',
+  })
+}
+
+export async function reopenComplaint(ticketId: string, note: string | null): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status, assigned_officer_id')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  if (!complaint) throw new Error('Complaint not found')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ status: 'assigned', resolved_at: null })
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  await supabase.from('status_history').insert({
+    complaint_id: ticketId,
+    from_status: complaint.status,
+    to_status: 'assigned',
+    changed_by_role: 'mla_admin',
+    note: note || 'Re-opened by MLA office — please redo the work',
+  })
+
+  if (complaint.assigned_officer_id) {
+    const { data: officer } = await supabase
+      .from('officers')
+      .select('user_id')
+      .eq('id', complaint.assigned_officer_id)
+      .single()
+
+    if (officer?.user_id) {
+      await createNotification(
+        'officer',
+        `Ticket ${ticketId} has been re-opened. ${note ? note : 'Please review and redo the work.'}`,
+        officer.user_id,
+      )
+    }
+  }
+}
+
 export async function markComplaintUrgent(ticketId: string): Promise<void> {
   const supabase = createServerClient()
 
@@ -322,6 +392,13 @@ export async function updateComplaintStatusAsOfficer(
     changed_by_role: 'officer',
     note: note || null,
   })
+
+  if (newStatus === 'resolved') {
+    await createNotification(
+      'mla_admin',
+      `Ticket ${ticketId} has been marked resolved by the officer. Please review and close.`,
+    )
+  }
 }
 
 const PAGE_SIZE = 20
