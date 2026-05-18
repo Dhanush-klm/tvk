@@ -6,7 +6,7 @@ import type { ComplaintStatus } from '@/lib/api/types'
 import { updateStatusAction } from '@/app/(portal)/portal/complaints/[id]/actions'
 
 const NEXT_STATUSES: Record<ComplaintStatus, ComplaintStatus[]> = {
-  submitted:   ['assigned', 'in_progress', 'escalated'],
+  received:    ['assigned', 'in_progress', 'escalated'],
   assigned:    ['in_progress', 'escalated', 'resolved'],
   in_progress: ['resolved', 'escalated'],
   escalated:   ['in_progress', 'urgent', 'resolved'],
@@ -16,7 +16,7 @@ const NEXT_STATUSES: Record<ComplaintStatus, ComplaintStatus[]> = {
 }
 
 const STATUS_LABEL: Record<ComplaintStatus, string> = {
-  submitted:   'Submitted',
+  received:    'Received',
   assigned:    'Assigned',
   in_progress: 'In Progress',
   escalated:   'Escalated',

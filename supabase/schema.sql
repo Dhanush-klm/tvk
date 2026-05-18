@@ -45,7 +45,7 @@ create table if not exists complaints (
   category        text not null,
   ward            text not null,
   priority        text not null default 'medium', -- urgent | high | medium | low
-  status          text not null default 'submitted',
+  status          text not null default 'received',
   language        text not null default 'en',
   submitter_name  text not null,
   submitter_phone text not null,
@@ -122,7 +122,7 @@ create or replace function record_initial_status()
 returns trigger as $$
 begin
   insert into status_history (complaint_id, from_status, to_status, changed_by_role)
-  values (NEW.ticket_id, null, 'submitted', 'system');
+  values (NEW.ticket_id, null, 'received', 'system');
   return NEW;
 end;
 $$ language plpgsql;

@@ -6,7 +6,7 @@ import { Loader2, CheckCircle } from 'lucide-react'
 import type { ComplaintStatus } from '@/lib/api/types'
 
 const OFFICER_TRANSITIONS: Record<ComplaintStatus, { value: ComplaintStatus; label: string }[]> = {
-  submitted:   [{ value: 'in_progress', label: 'Start Working' }],
+  received:    [{ value: 'in_progress', label: 'Start Working' }],
   assigned:    [{ value: 'in_progress', label: 'Start Working' }],
   in_progress: [{ value: 'resolved',    label: 'Mark Resolved' }],
   escalated:   [{ value: 'in_progress', label: 'Resume Work' }],

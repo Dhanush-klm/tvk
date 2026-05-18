@@ -33,7 +33,7 @@ export function MonthlyTrendChart({ data }: Props) {
             <YAxis allowDecimals={false} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={24} />
             <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e5e7eb' }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Line type="monotone" dataKey="submitted" stroke="#B71C1C" strokeWidth={2} dot={false} name={t('submitted')} />
+            <Line type="monotone" dataKey="submitted" stroke="#B71C1C" strokeWidth={2} dot={false} name={t('received')} />
             <Line type="monotone" dataKey="resolved" stroke="#16a34a" strokeWidth={2} dot={false} name={t('resolved')} />
           </LineChart>
         </ResponsiveContainer>

@@ -103,7 +103,7 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
   return { total, resolved, sla_breached, avg_resolution_days, sla_compliance_pct, by_department, by_ward, top_categories, monthly_trend }
 }
 
-const PENDING_STATUSES = ['submitted', 'assigned', 'in_progress', 'escalated', 'urgent']
+const PENDING_STATUSES = ['received', 'assigned', 'in_progress', 'escalated', 'urgent']
 const RESOLVED_STATUSES = ['resolved', 'closed']
 
 export async function getDashboardMetrics(): Promise<DashboardMetrics> {

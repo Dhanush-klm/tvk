@@ -30,7 +30,7 @@ export async function submitComplaint(
       category: data.category,
       ward: data.ward,
       priority,
-      status: 'submitted',
+      status: 'received',
       language: data.language,
       submitter_name: data.submitter_name,
       submitter_phone: data.submitter_phone,

@@ -24,7 +24,7 @@ export function TrendChart({ data }: Props) {
             <YAxis allowDecimals={false} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={24} />
             <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e5e7eb' }} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Line type="monotone" dataKey="submitted" stroke="#B71C1C" strokeWidth={2} dot={{ r: 3 }} name="Submitted" />
+            <Line type="monotone" dataKey="submitted" stroke="#B71C1C" strokeWidth={2} dot={{ r: 3 }} name="Received" />
             <Line type="monotone" dataKey="resolved"  stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} name="Resolved" />
           </LineChart>
         </ResponsiveContainer>

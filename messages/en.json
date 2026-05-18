@@ -215,7 +215,7 @@
     "footer": "Tamilaga Vettri Kazhagam — Serving the People"
   },
   "status": {
-    "submitted": "Submitted",
+    "received": "Received",
     "assigned": "Assigned",
     "in_progress": "In Progress",
     "escalated": "Escalated",
@@ -224,7 +224,7 @@
     "closed": "Closed"
   },
   "timeline": {
-    "submitted": "Complaint Submitted",
+    "received": "Complaint Received",
     "assigned": "Assigned to Officer",
     "in_progress": "Work in Progress",
     "escalated": "Escalated",
@@ -261,7 +261,7 @@
   "chart": {
     "monthlyTrend": "Monthly Trend",
     "noData": "No data yet",
-    "submitted": "Submitted",
+    "received": "Received",
     "resolved": "Resolved"
   },
   "stt": {

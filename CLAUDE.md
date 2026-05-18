@@ -379,9 +379,9 @@ supabase/
 ## Complaint Status Flow
 
 ```
-submitted → assigned → in_progress → resolved → closed
-                ↓ (SLA breached)
-            escalated → urgent
+received → assigned → in_progress → resolved → closed
+               ↓ (SLA breached)
+           escalated → urgent
 ```
 
 Every status change writes to `status_history` and triggers a notification.
@@ -431,8 +431,9 @@ MLA office can override priority from the dashboard (planned).
 - [ ] No `console.log` or debug statements
 - [ ] No secrets or `.env` values committed
 - [ ] BFF boundary not violated
-- [ ] New strings in both `lib/i18n/en.ts` and `lib/i18n/ta.ts`
+- [ ] New strings in both `messages/en.json` and `messages/ta.json`
 - [ ] TVK branding — no unbranded pages, no default Shadcn blue
+- [ ] When renaming any value, constant, or status — grep the entire codebase first and update every occurrence. No stale references left behind.
 
 ---
 

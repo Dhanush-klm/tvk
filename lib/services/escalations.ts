@@ -1,7 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server'
 import type { Complaint } from '@/lib/api/types'
 
-const OPEN_STATUSES = ['submitted', 'assigned', 'in_progress']
+const OPEN_STATUSES = ['received', 'assigned', 'in_progress']
 
 export interface EscalatedComplaint extends Complaint {
   days_overdue: number

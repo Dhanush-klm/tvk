@@ -3,10 +3,11 @@
 import { useRouter, usePathname } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { useState, useTransition } from 'react'
+import { AREA_EN_VALUES } from '@/lib/constants/areas'
 
 const STATUSES = [
   { value: '', label: 'All Status' },
-  { value: 'submitted', label: 'Submitted' },
+  { value: 'received', label: 'Received' },
   { value: 'assigned', label: 'Assigned' },
   { value: 'in_progress', label: 'In Progress' },
   { value: 'escalated', label: 'Escalated' },
@@ -32,7 +33,7 @@ const PRIORITIES = [
   { value: 'low', label: 'Low' },
 ]
 
-const WARDS = ['', ...Array.from({ length: 10 }, (_, i) => `Ward ${i + 1}`)]
+const AREA_OPTIONS = ['', ...Object.values(AREA_EN_VALUES)]
 
 interface Props {
   status?: string
@@ -116,7 +117,7 @@ export function ComplaintsFilters({ status = '', department = '', ward = '', pri
           onChange={(e) => updateParam('ward', e.target.value)}
           className="text-sm border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
         >
-          {WARDS.map((w) => <option key={w} value={w}>{w || 'All Wards'}</option>)}
+          {AREA_OPTIONS.map((a) => <option key={a} value={a}>{a || 'All Areas'}</option>)}
         </select>
       </div>
 

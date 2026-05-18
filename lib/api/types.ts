@@ -8,7 +8,7 @@ export type Department =
 export type Priority = 'urgent' | 'high' | 'medium' | 'low'
 
 export type ComplaintStatus =
-  | 'submitted'
+  | 'received'
   | 'assigned'
   | 'in_progress'
   | 'escalated'
