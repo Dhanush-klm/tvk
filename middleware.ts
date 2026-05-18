@@ -58,7 +58,8 @@ export async function middleware(request: NextRequest) {
     if (role === 'officer' && !pathname.startsWith('/portal/my-tickets')) {
       return NextResponse.redirect(new URL('/portal/my-tickets', request.url))
     }
-    if (role === 'volunteer' && !pathname.startsWith('/portal/submit-behalf')) {
+    const VOLUNTEER_PATHS = ['/portal/submit-behalf', '/portal/verify-work']
+    if (role === 'volunteer' && !VOLUNTEER_PATHS.some((p) => pathname.startsWith(p))) {
       return NextResponse.redirect(new URL('/portal/submit-behalf', request.url))
     }
   }
