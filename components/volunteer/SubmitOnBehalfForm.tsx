@@ -5,6 +5,7 @@ import { CategorySelector } from '@/components/complaints/CategorySelector'
 import { submitOnBehalfAction } from '@/app/(portal)/portal/submit-behalf/actions'
 import { CheckCircle, Loader2, Copy } from 'lucide-react'
 import type { Department, SubmitComplaintResponse } from '@/lib/api/types'
+import { AREA_KEYS, AREA_EN_VALUES } from '@/lib/constants/areas'
 
 export function SubmitOnBehalfForm({ volunteerName }: { volunteerName: string }) {
   const [department, setDepartment] = useState<Department | ''>('')
@@ -111,12 +112,17 @@ export function SubmitOnBehalfForm({ volunteerName }: { volunteerName: string })
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Ward <span className="text-red-500">*</span>
+            Area <span className="text-red-500">*</span>
           </label>
-          <input
-            name="ward" required placeholder="e.g. Ward 5" disabled={isPending}
+          <select
+            name="ward" required disabled={isPending}
             className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
-          />
+          >
+            <option value="">Select area in Maduravoyal</option>
+            {AREA_KEYS.map((key) => (
+              <option key={key} value={AREA_EN_VALUES[key]}>{AREA_EN_VALUES[key]}</option>
+            ))}
+          </select>
         </div>
       </div>
 

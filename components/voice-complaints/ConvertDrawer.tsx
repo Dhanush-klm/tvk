@@ -6,11 +6,7 @@ import { useTranslations } from 'next-intl'
 import { CategorySelector } from '@/components/complaints/CategorySelector'
 import { publicApi, voiceComplaintsApi, ApiError } from '@/lib/api'
 import type { VoiceComplaint, Department } from '@/lib/api/types'
-
-const WARDS = [
-  'Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5',
-  'Ward 6', 'Ward 7', 'Ward 8', 'Ward 9', 'Ward 10',
-]
+import { AREA_KEYS, AREA_EN_VALUES } from '@/lib/constants/areas'
 
 interface Props {
   item: VoiceComplaint
@@ -21,6 +17,7 @@ interface Props {
 export function ConvertDrawer({ item, onClose, onConverted }: Props) {
   const t = useTranslations('voiceQueue')
   const tForm = useTranslations('complaintForm')
+  const tAreas = useTranslations('areas')
 
   const [name, setName] = useState(item.submitter_name ?? '')
   const [phone, setPhone] = useState(item.submitter_phone ?? '')
@@ -131,10 +128,10 @@ export function ConvertDrawer({ item, onClose, onConverted }: Props) {
               </div>
             </div>
 
-            {/* Ward */}
+            {/* Area */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                {tForm('ward')} <span className="text-red-600">*</span>
+                {tForm('area')} <span className="text-red-600">*</span>
               </label>
               <select
                 value={ward}
@@ -142,9 +139,9 @@ export function ConvertDrawer({ item, onClose, onConverted }: Props) {
                 required
                 className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
               >
-                <option value="">{tForm('wardPlaceholder')}</option>
-                {WARDS.map((w) => (
-                  <option key={w} value={w}>{w}</option>
+                <option value="">{tForm('areaPlaceholder')}</option>
+                {AREA_KEYS.map((key) => (
+                  <option key={key} value={AREA_EN_VALUES[key]}>{tAreas(key)}</option>
                 ))}
               </select>
             </div>

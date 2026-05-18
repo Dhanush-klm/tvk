@@ -3,6 +3,7 @@
 import { useState, useTransition, useRef } from 'react'
 import { UserPlus, X } from 'lucide-react'
 import { createVolunteerAction } from '@/app/(portal)/portal/volunteers/actions'
+import { AREA_KEYS, AREA_EN_VALUES } from '@/lib/constants/areas'
 
 export function AddVolunteerForm() {
   const [open, setOpen] = useState(false)
@@ -65,12 +66,17 @@ export function AddVolunteerForm() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Ward <span className="text-red-500">*</span>
+                  Area <span className="text-red-500">*</span>
                 </label>
-                <input
-                  name="ward" required placeholder="e.g. Ward 5" disabled={isPending}
+                <select
+                  name="ward" required disabled={isPending}
                   className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
-                />
+                >
+                  <option value="">Select area in Maduravoyal</option>
+                  {AREA_KEYS.map((key) => (
+                    <option key={key} value={AREA_EN_VALUES[key]}>{AREA_EN_VALUES[key]}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
