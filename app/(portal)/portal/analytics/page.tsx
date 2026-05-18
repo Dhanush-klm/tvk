@@ -12,7 +12,7 @@ export default async function AnalyticsPage() {
   const data = await getAnalyticsData()
 
   return (
-    <div className="space-y-5 max-w-5xl">
+    <div className="space-y-5">
 
       {/* Header */}
       <div className="flex items-start gap-3">
