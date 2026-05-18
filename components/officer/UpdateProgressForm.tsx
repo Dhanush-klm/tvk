@@ -2,17 +2,25 @@
 
 import { useActionState } from 'react'
 import { officerUpdateStatusAction } from '@/app/(portal)/portal/my-tickets/[id]/actions'
-import { Loader2, CheckCircle } from 'lucide-react'
+import { Loader2, CheckCircle, PlayCircle, BadgeCheck, RotateCcw } from 'lucide-react'
 import type { ComplaintStatus } from '@/lib/api/types'
 
-const OFFICER_TRANSITIONS: Record<ComplaintStatus, { value: ComplaintStatus; label: string }[]> = {
-  received:    [{ value: 'in_progress', label: 'Start Working' }],
-  assigned:    [{ value: 'in_progress', label: 'Start Working' }],
-  in_progress: [{ value: 'resolved',    label: 'Mark Resolved' }],
-  escalated:   [{ value: 'in_progress', label: 'Resume Work' }],
-  urgent:      [{ value: 'in_progress', label: 'Resume Work' }],
-  resolved:    [{ value: 'closed', label: 'Close Ticket' }],
-  closed:      [],
+interface Transition {
+  value: ComplaintStatus
+  label: string
+  description: string
+  notePlaceholder: string
+  icon: React.ElementType
+}
+
+const OFFICER_TRANSITIONS: Record<ComplaintStatus, Transition | null> = {
+  received:    { value: 'in_progress', label: 'Accept & Start Working',  description: 'Tap to confirm you have received this ticket and are starting work.', notePlaceholder: 'Describe your action plan (optional)…',       icon: PlayCircle  },
+  assigned:    { value: 'in_progress', label: 'Accept & Start Working',  description: 'Tap to confirm you have received this ticket and are starting work.', notePlaceholder: 'Describe your action plan (optional)…',       icon: PlayCircle  },
+  in_progress: { value: 'resolved',    label: 'Mark as Resolved',        description: 'Tap when the issue has been fixed and work is complete.',             notePlaceholder: 'Describe what was done (recommended)…',      icon: BadgeCheck  },
+  escalated:   { value: 'in_progress', label: 'Resume Work',             description: 'Tap to resume work on this escalated ticket.',                        notePlaceholder: 'Explain why it was delayed and your plan…',  icon: RotateCcw   },
+  urgent:      { value: 'in_progress', label: 'Resume Work',             description: 'This ticket is urgent. Tap to resume work immediately.',              notePlaceholder: 'Explain your immediate action plan…',        icon: RotateCcw   },
+  resolved:    null,
+  closed:      null,
 }
 
 interface Props {
@@ -23,7 +31,7 @@ interface Props {
 const initialState = { error: null as string | null, success: false }
 
 export function UpdateProgressForm({ ticketId, currentStatus }: Props) {
-  const transitions = OFFICER_TRANSITIONS[currentStatus] ?? []
+  const transition = OFFICER_TRANSITIONS[currentStatus] ?? null
 
   const [state, formAction, isPending] = useActionState(
     async (_prev: typeof initialState, formData: FormData) => {
@@ -39,52 +47,49 @@ export function UpdateProgressForm({ ticketId, currentStatus }: Props) {
     initialState,
   )
 
-  if (transitions.length === 0) {
+  if (!transition) {
     return (
-      <p className="text-sm text-gray-400 italic">
-        No further actions available for this ticket.
-      </p>
+      <p className="text-sm text-gray-400 italic">No further actions available.</p>
     )
   }
 
+  const Icon = transition.icon
+
   return (
     <form action={formAction} className="space-y-3">
+      <input type="hidden" name="status" value={transition.value} />
+
+      {/* What this action does */}
+      <p className="text-xs text-gray-500 leading-relaxed">{transition.description}</p>
+
       {state.error && (
         <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">{state.error}</p>
       )}
       {state.success && (
         <p className="text-xs text-green-700 bg-green-50 px-3 py-2 rounded-lg flex items-center gap-1.5">
-          <CheckCircle className="w-3.5 h-3.5" /> Status updated successfully
+          <CheckCircle className="w-3.5 h-3.5" /> Done! Status updated.
         </p>
       )}
-
-      {/* Status buttons */}
-      <div className="flex flex-col gap-2">
-        {transitions.map((t) => (
-          <label key={t.value} className="cursor-pointer">
-            <input type="radio" name="status" value={t.value} className="sr-only peer" required />
-            <span className="block w-full text-center px-4 py-2.5 text-sm font-semibold rounded-lg border-2 border-gray-200 text-gray-600 peer-checked:border-[#B71C1C] peer-checked:bg-[#B71C1C] peer-checked:text-white transition-all">
-              {t.label}
-            </span>
-          </label>
-        ))}
-      </div>
 
       {/* Note */}
       <textarea
         name="note"
         rows={3}
-        placeholder="Add a progress note (optional)…"
+        placeholder={transition.notePlaceholder}
         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg resize-none outline-none focus:ring-2 focus:ring-[#B71C1C]/30 focus:border-[#B71C1C] transition"
       />
 
+      {/* Single clear action button */}
       <button
         type="submit"
         disabled={isPending}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B71C1C] text-white text-sm font-semibold rounded-lg hover:bg-[#7F1212] transition disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#B71C1C] text-white text-sm font-semibold rounded-lg hover:bg-[#7F1212] transition disabled:opacity-60"
       >
-        {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-        {isPending ? 'Updating…' : 'Update Progress'}
+        {isPending
+          ? <Loader2 className="w-4 h-4 animate-spin" />
+          : <Icon className="w-4 h-4" />
+        }
+        {isPending ? 'Updating…' : transition.label}
       </button>
     </form>
   )
