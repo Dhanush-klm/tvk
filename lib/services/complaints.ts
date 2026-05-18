@@ -232,6 +232,100 @@ export async function updateComplaintStatus(
   }
 }
 
+export async function getResolvedTicketsForVolunteer(ward: string): Promise<Complaint[]> {
+  const supabase = createServerClient()
+  const { data, error } = await supabase
+    .from('complaints')
+    .select('*, officers(name, department)')
+    .eq('ward', ward)
+    .eq('status', 'resolved')
+    .eq('volunteer_verified', false)
+    .order('created_at', { ascending: false })
+  if (error) throw new Error(error.message)
+
+  return (data ?? []).map((row) => {
+    const { officers: officerRow, ...rest } = row as typeof row & {
+      officers: { name: string; department: string } | null
+    }
+    return {
+      ...rest,
+      assigned_officer_name: officerRow?.name ?? null,
+      assigned_officer_dept: officerRow?.department ?? null,
+    } as Complaint
+  })
+}
+
+export async function verifyComplaint(
+  ticketId: string,
+  confirmed: boolean,
+): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('status, assigned_officer_id')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  if (!complaint) throw new Error('Complaint not found')
+
+  if (confirmed) {
+    const { error } = await supabase
+      .from('complaints')
+      .update({ status: 'closed', volunteer_verified: true })
+      .eq('ticket_id', ticketId)
+    if (error) throw new Error(error.message)
+
+    await supabase.from('status_history').insert({
+      complaint_id: ticketId,
+      from_status: 'resolved',
+      to_status: 'closed',
+      changed_by_role: 'volunteer',
+      note: 'Volunteer visited location and confirmed work is complete.',
+    })
+
+    await createNotification(
+      'mla_admin',
+      `Ticket ${ticketId} verified and closed by volunteer.`,
+    )
+  } else {
+    const { error } = await supabase
+      .from('complaints')
+      .update({ status: 'assigned', volunteer_verified: false })
+      .eq('ticket_id', ticketId)
+    if (error) throw new Error(error.message)
+
+    await supabase.from('status_history').insert({
+      complaint_id: ticketId,
+      from_status: 'resolved',
+      to_status: 'assigned',
+      changed_by_role: 'volunteer',
+      note: 'Volunteer visited location — work is NOT complete. Reassigned to officer.',
+    })
+
+    if (complaint.assigned_officer_id) {
+      const { data: officer } = await supabase
+        .from('officers')
+        .select('user_id')
+        .eq('id', complaint.assigned_officer_id)
+        .single()
+
+      if (officer?.user_id) {
+        await createNotification(
+          'officer',
+          `Ticket ${ticketId} — volunteer visited and confirmed the work is NOT complete. Please redo.`,
+          officer.user_id,
+        )
+      }
+    }
+
+    await createNotification(
+      'mla_admin',
+      `Ticket ${ticketId} re-opened by volunteer — work was found incomplete on ground visit.`,
+    )
+  }
+}
+
 export async function closeComplaint(ticketId: string, note: string | null): Promise<void> {
   const supabase = createServerClient()
 

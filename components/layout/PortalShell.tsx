@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut, Mic, Bell,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut, Mic, Bell, ShieldCheck,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
 import { LocaleSwitcher } from '@/components/shared/LocaleSwitcher'
@@ -26,6 +26,7 @@ const NAV: { labelKey: string; href: string; icon: React.ElementType; roles: Rol
   { labelKey: 'analytics',    href: '/portal/analytics',    icon: BarChart2,       roles: ['mla_admin'] },
   { labelKey: 'myTickets',    href: '/portal/my-tickets',   icon: ClipboardList,   roles: ['officer'] },
   { labelKey: 'submitBehalf', href: '/portal/submit-behalf',icon: HandHeart,       roles: ['volunteer'] },
+  { labelKey: 'verifyWork',   href: '/portal/verify-work',  icon: ShieldCheck,     roles: ['volunteer'] },
 ]
 
 function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
@@ -84,7 +85,7 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
 const TICKET_LINK: Record<Role, (ticketId: string) => string> = {
   mla_admin: (id) => `/portal/complaints/${id}`,
   officer:   (id) => `/portal/my-tickets/${id}`,
-  volunteer: (_id) => '/portal/submit-behalf',
+  volunteer: (id) => id ? `/portal/verify-work` : '/portal/submit-behalf',
 }
 
 const TICKET_RE = /TVK-[A-Z]+-\d+-\d+/

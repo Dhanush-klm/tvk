@@ -16,4 +16,10 @@ export const complaintsApi = {
       body: JSON.stringify({ note: note ?? null }),
     })
   },
+  verifyTicket(ticketId: string, confirmed: boolean): Promise<void> {
+    return fetchApi(`/api/complaints/${encodeURIComponent(ticketId)}/verify`, {
+      method: 'POST',
+      body: JSON.stringify({ confirmed }),
+    })
+  },
 }

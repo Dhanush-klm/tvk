@@ -322,7 +322,8 @@
       "broadcasts": "Broadcasts",
       "analytics": "Analytics",
       "myTickets": "My Tickets",
-      "submitBehalf": "Submit Behalf"
+      "submitBehalf": "Submit Behalf",
+      "verifyWork": "Verify Work"
     }
   }
 }

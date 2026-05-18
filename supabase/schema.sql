@@ -53,6 +53,7 @@ create table if not exists complaints (
   gps_lat         double precision,
   gps_lng         double precision,
   submitted_by_volunteer boolean default false,
+  volunteer_verified     boolean default false,
   assigned_officer_id    uuid references officers(id) on delete set null,
   sla_deadline    timestamptz not null,
   escalated_at    timestamptz,
