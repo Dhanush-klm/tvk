@@ -232,6 +232,44 @@ export async function updateComplaintStatus(
   }
 }
 
+export async function markComplaintUrgent(ticketId: string): Promise<void> {
+  const supabase = createServerClient()
+
+  const { data: complaint } = await supabase
+    .from('complaints')
+    .select('priority, assigned_officer_id')
+    .eq('ticket_id', ticketId)
+    .single()
+
+  if (!complaint) throw new Error('Complaint not found')
+  if (complaint.priority === 'urgent') return
+
+  const newDeadline = computeSlaDeadline('urgent')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ priority: 'urgent', sla_deadline: newDeadline.toISOString() })
+    .eq('ticket_id', ticketId)
+
+  if (error) throw new Error(error.message)
+
+  if (complaint.assigned_officer_id) {
+    const { data: officer } = await supabase
+      .from('officers')
+      .select('user_id')
+      .eq('id', complaint.assigned_officer_id)
+      .single()
+
+    if (officer?.user_id) {
+      await createNotification(
+        'officer',
+        `Ticket ${ticketId} has been marked urgent. Please resolve within 24 hours.`,
+        officer.user_id,
+      )
+    }
+  }
+}
+
 export async function getOfficerComplaints(officerId: string): Promise<Complaint[]> {
   const supabase = createServerClient()
   const { data, error } = await supabase
