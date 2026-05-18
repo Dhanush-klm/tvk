@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { getTransparencyStats } from '@/lib/services/transparency'
 import { MonthlyTrendChart } from '@/components/public/MonthlyTrendChart'
+import { MLACard } from '@/components/public/MLACard'
 import { CheckCircle, Clock, TrendingUp, Award } from 'lucide-react'
 
 const DEPT_KEY: Record<string, string> = {
@@ -30,6 +31,8 @@ export default async function TransparencyPage() {
         <h1 className="text-3xl font-bold text-gray-800 mb-2">{t('transparency.title')}</h1>
         <p className="text-gray-500 text-sm max-w-lg mx-auto">{t('transparency.subtitle')}</p>
       </div>
+
+      <MLACard />
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

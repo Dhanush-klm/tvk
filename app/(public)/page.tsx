@@ -4,6 +4,7 @@ import { VoiceComplaintForm } from '@/components/complaints/VoiceComplaintForm'
 import { PublicStats } from '@/components/public/PublicStats'
 import { getPublicStats } from '@/lib/services/complaints'
 import { FormModeTabs } from '@/components/complaints/FormModeTabs'
+import { MLACard } from '@/components/public/MLACard'
 
 export default async function HomePage() {
   const t = await getTranslations()
@@ -35,6 +36,8 @@ export default async function HomePage() {
           {t('home.subtitle')}
         </p>
       </div>
+
+      <MLACard />
 
       <PublicStats stats={stats} />
 
