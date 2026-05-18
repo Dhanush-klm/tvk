@@ -7,6 +7,7 @@ import { listOfficers } from '@/lib/services/officers'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { StatusTimeline } from '@/components/complaints/StatusTimeline'
 import { AssignOfficerForm } from '@/components/complaints/AssignOfficerForm'
+import { MarkUrgentButton } from '@/components/complaints/MarkUrgentButton'
 
 const DEPT_LABEL: Record<string, string> = {
   health: 'Health', eb: 'EB', pwd: 'PWD', metro: 'Metro', corporation: 'Corporation',
@@ -170,6 +171,15 @@ export default async function ComplaintDetailPage({ params }: Props) {
               currentOfficerName={complaint.assigned_officer_name}
             />
           </div>
+
+          {/* Mark Urgent */}
+          {complaint.priority !== 'urgent' && !['resolved', 'closed'].includes(complaint.status) && (
+            <div className="bg-white rounded-xl border border-gray-200 p-4">
+              <h3 className="text-sm font-semibold text-gray-700 mb-1">Escalate Priority</h3>
+              <p className="text-xs text-gray-400 mb-3">Sets priority to urgent and tightens SLA to 24 hours. Officer is notified immediately.</p>
+              <MarkUrgentButton ticketId={complaint.ticket_id} />
+            </div>
+          )}
 
         </div>
       </div>
