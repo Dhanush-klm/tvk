@@ -40,6 +40,8 @@ export async function submitComplaint(
       gps_lat: data.gps_lat ?? null,
       gps_lng: data.gps_lng ?? null,
       sla_deadline: sla_deadline.toISOString(),
+      submitted_by_volunteer: !!data.submitted_by_volunteer_id,
+      submitted_by_volunteer_id: data.submitted_by_volunteer_id ?? null,
     })
     .select('id, ticket_id, priority, sla_deadline')
     .single()

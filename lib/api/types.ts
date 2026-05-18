@@ -33,6 +33,7 @@ export interface SubmitComplaintRequest {
   gps_lat?: number
   gps_lng?: number
   language: 'en' | 'ta'
+  submitted_by_volunteer_id?: string
 }
 
 export interface SubmitComplaintResponse {
@@ -94,6 +95,8 @@ export interface Complaint {
   assigned_officer_id: string | null
   assigned_officer_name: string | null
   assigned_officer_dept: string | null
+  submitted_by_volunteer: boolean
+  submitted_by_volunteer_id: string | null
   sla_deadline: string
   escalated_at: string | null
   resolved_at: string | null

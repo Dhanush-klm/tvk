@@ -1,6 +1,8 @@
 'use server'
 
 import { submitComplaint } from '@/lib/services/complaints'
+import { getCurrentUser } from '@/lib/services/auth'
+import { resolveVolunteerForUser } from '@/lib/services/volunteers'
 import type { SubmitComplaintResponse } from '@/lib/api/types'
 
 export async function submitOnBehalfAction(
@@ -23,6 +25,9 @@ export async function submitOnBehalfAction(
   if (!title)           throw new Error('Title is required')
   if (!description)     throw new Error('Description is required')
 
+  const user = await getCurrentUser()
+  const volunteer = user ? await resolveVolunteerForUser(user.id) : null
+
   return submitComplaint({
     submitter_name,
     submitter_phone,
@@ -33,5 +38,6 @@ export async function submitOnBehalfAction(
     description,
     location_text: location_text || undefined,
     language: 'en',
+    submitted_by_volunteer_id: volunteer?.id,
   })
 }
