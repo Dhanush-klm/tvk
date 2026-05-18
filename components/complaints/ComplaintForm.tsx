@@ -8,6 +8,7 @@ import { MediaUploadField } from './MediaUploadField'
 import { VoiceRecordField } from './VoiceRecordField'
 import { TicketReceipt } from './TicketReceipt'
 import { publicApi, uploadsApi } from '@/lib/api'
+import { AREA_KEYS, AREA_EN_VALUES } from '@/lib/constants/areas'
 import { ApiError } from '@/lib/api'
 import type { Department, MediaType, SubmitComplaintResponse } from '@/lib/api/types'
 
@@ -35,32 +36,9 @@ async function uploadFiles(complaintId: string, files: File[]) {
   }
 }
 
-// Maduravoyal constituency areas (Greater Chennai Corporation)
-const MADURAVOYAL_AREAS = [
-  'Maduravoyal',
-  'Mogappair East',
-  'Mogappair West',
-  'Alapakkam',
-  'Ramapuram',
-  'Virugambakkam',
-  'Saligramam',
-  'Valasaravakkam',
-  'Porur',
-  'Koyambedu',
-  'Thirumangalam',
-  'Aminjikarai',
-  'Arumbakkam',
-  'Anna Nagar West Extension',
-  'Padi',
-  'Nerkundram',
-  'Ayanambakkam',
-  'Vanagaram',
-  'Kamaraj Nagar',
-  'Nehru Nagar (Mogappair)',
-]
-
 export function ComplaintForm() {
   const t = useTranslations('complaintForm')
+  const tAreas = useTranslations('areas')
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -194,8 +172,8 @@ export function ComplaintForm() {
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
             >
               <option value="">{t('areaPlaceholder')}</option>
-              {MADURAVOYAL_AREAS.map((a) => (
-                <option key={a} value={a}>{a}</option>
+              {AREA_KEYS.map((key) => (
+                <option key={key} value={AREA_EN_VALUES[key]}>{tAreas(key)}</option>
               ))}
             </select>
           </div>

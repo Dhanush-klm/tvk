@@ -1,0 +1,48 @@
+export const AREA_KEYS = [
+  'maduravoyal',
+  'mogappairEast',
+  'mogappairWest',
+  'alapakkam',
+  'ramapuram',
+  'virugambakkam',
+  'saligramam',
+  'valasaravakkam',
+  'porur',
+  'koyambedu',
+  'thirumangalam',
+  'aminjikarai',
+  'arumbakkam',
+  'annaNagarWestExtension',
+  'padi',
+  'nerkundram',
+  'ayanambakkam',
+  'vanagaram',
+  'kamarajNagar',
+  'nehruNagarMogappair',
+] as const
+
+export type AreaKey = (typeof AREA_KEYS)[number]
+
+// English names stored in DB — must match existing data
+export const AREA_EN_VALUES: Record<AreaKey, string> = {
+  maduravoyal: 'Maduravoyal',
+  mogappairEast: 'Mogappair East',
+  mogappairWest: 'Mogappair West',
+  alapakkam: 'Alapakkam',
+  ramapuram: 'Ramapuram',
+  virugambakkam: 'Virugambakkam',
+  saligramam: 'Saligramam',
+  valasaravakkam: 'Valasaravakkam',
+  porur: 'Porur',
+  koyambedu: 'Koyambedu',
+  thirumangalam: 'Thirumangalam',
+  aminjikarai: 'Aminjikarai',
+  arumbakkam: 'Arumbakkam',
+  annaNagarWestExtension: 'Anna Nagar West Extension',
+  padi: 'Padi',
+  nerkundram: 'Nerkundram',
+  ayanambakkam: 'Ayanambakkam',
+  vanagaram: 'Vanagaram',
+  kamarajNagar: 'Kamaraj Nagar',
+  nehruNagarMogappair: 'Nehru Nagar (Mogappair)',
+}

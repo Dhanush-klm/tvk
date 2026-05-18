@@ -46,6 +46,28 @@
     "errorFallback": "Something went wrong. Please try again.",
     "errorDescriptionRequired": "Please describe your complaint."
   },
+  "areas": {
+    "maduravoyal": "Maduravoyal",
+    "mogappairEast": "Mogappair East",
+    "mogappairWest": "Mogappair West",
+    "alapakkam": "Alapakkam",
+    "ramapuram": "Ramapuram",
+    "virugambakkam": "Virugambakkam",
+    "saligramam": "Saligramam",
+    "valasaravakkam": "Valasaravakkam",
+    "porur": "Porur",
+    "koyambedu": "Koyambedu",
+    "thirumangalam": "Thirumangalam",
+    "aminjikarai": "Aminjikarai",
+    "arumbakkam": "Arumbakkam",
+    "annaNagarWestExtension": "Anna Nagar West Extension",
+    "padi": "Padi",
+    "nerkundram": "Nerkundram",
+    "ayanambakkam": "Ayanambakkam",
+    "vanagaram": "Vanagaram",
+    "kamarajNagar": "Kamaraj Nagar",
+    "nehruNagarMogappair": "Nehru Nagar (Mogappair)"
+  },
   "departments": {
     "health": "Health",
     "eb": "EB (Electricity Board)",
@@ -106,7 +128,8 @@
     "errorDenied": "Location permission denied. Please allow location access in your browser settings and try again.",
     "errorUnavailable": "Location unavailable. Please type your address below.",
     "errorTimeout": "Location request timed out. Please try again or type your address.",
-    "errorFallback": "Could not get location. Please type your address below."
+    "errorFallback": "Could not get location. Please type your address below.",
+    "warnOutsideBoundary": "Your location appears to be outside Maduravoyal constituency. You can still submit your complaint."
   },
   "voice": {
     "label": "Voice Complaint",

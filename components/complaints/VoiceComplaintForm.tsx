@@ -5,18 +5,12 @@ import { CheckCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { STTField } from './STTField'
 import { voiceComplaintsApi, ApiError } from '@/lib/api'
-
-const MADURAVOYAL_AREAS = [
-  'Maduravoyal', 'Mogappair East', 'Mogappair West', 'Alapakkam',
-  'Ramapuram', 'Virugambakkam', 'Saligramam', 'Valasaravakkam',
-  'Porur', 'Koyambedu', 'Thirumangalam', 'Aminjikarai',
-  'Arumbakkam', 'Anna Nagar West Extension', 'Padi', 'Nerkundram',
-  'Ayanambakkam', 'Vanagaram', 'Kamaraj Nagar', 'Nehru Nagar (Mogappair)',
-]
+import { AREA_KEYS, AREA_EN_VALUES } from '@/lib/constants/areas'
 
 export function VoiceComplaintForm() {
   const t = useTranslations('voiceComplaint')
   const tForm = useTranslations('complaintForm')
+  const tAreas = useTranslations('areas')
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -142,8 +136,8 @@ export function VoiceComplaintForm() {
             className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B71C1C]"
           >
             <option value="">{tForm('areaPlaceholder')}</option>
-            {MADURAVOYAL_AREAS.map((a) => (
-              <option key={a} value={a}>{a}</option>
+            {AREA_KEYS.map((key) => (
+              <option key={key} value={AREA_EN_VALUES[key]}>{tAreas(key)}</option>
             ))}
           </select>
         </div>
