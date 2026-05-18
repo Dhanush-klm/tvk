@@ -11,6 +11,7 @@ import type {
 } from '@/lib/api/types'
 import { generateTicketId, derivePriority } from './ticketing'
 import { computeSlaDeadline } from '@/lib/sla-config'
+import { createNotification } from './notifications'
 
 export async function submitComplaint(
   data: SubmitComplaintRequest,
@@ -179,6 +180,19 @@ export async function assignOfficerToComplaint(
     changed_by_role: 'mla_admin',
     note: isReassign ? 'Officer reassigned' : null,
   })
+
+  const { data: officer } = await supabase
+    .from('officers')
+    .select('user_id')
+    .eq('id', officerId)
+    .single()
+
+  if (officer?.user_id) {
+    const msg = isReassign
+      ? `Ticket ${ticketId} has been reassigned to you.`
+      : `You have been assigned ticket ${ticketId}.`
+    await createNotification('officer', msg, officer.user_id)
+  }
 }
 
 export async function updateComplaintStatus(
@@ -212,6 +226,10 @@ export async function updateComplaintStatus(
     changed_by_role: 'mla_admin',
     note: note || null,
   })
+
+  if (newStatus === 'escalated' || newStatus === 'urgent') {
+    await createNotification('mla_admin', `Ticket ${ticketId} marked as ${newStatus}.`)
+  }
 }
 
 export async function getOfficerComplaints(officerId: string): Promise<Complaint[]> {

@@ -209,6 +209,21 @@ export interface VoiceComplaint {
   created_at: string
 }
 
+// ─── Notifications ────────────────────────────────────────────
+
+export interface Notification {
+  id: string
+  recipient_id: string | null
+  recipient_role: string
+  message: string
+  read: boolean
+  created_at: string
+}
+
+export interface UnreadCountResponse {
+  count: number
+}
+
 // ─── Shared ───────────────────────────────────────────────────
 
 export interface ApiErrorBody {

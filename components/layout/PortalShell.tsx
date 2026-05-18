@@ -6,11 +6,12 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   LayoutDashboard, FileText, Users, UserCheck,
-  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut, Mic,
+  Megaphone, BarChart2, AlertTriangle, ClipboardList, HandHeart, Home, Menu, X, LogOut, Mic, Bell,
 } from 'lucide-react'
 import { TVKLogo } from './TVKLogo'
 import { LocaleSwitcher } from '@/components/shared/LocaleSwitcher'
 import { createClient } from '@/lib/supabase/client'
+import { notificationsApi } from '@/lib/api/notifications'
 
 type Role = 'mla_admin' | 'officer' | 'volunteer'
 
@@ -77,6 +78,50 @@ function SidebarContent({ role, onNavigate }: { role: Role; onNavigate?: () => v
         <p className="text-xs text-red-300 px-3 pb-1">TVK Makkal Sevai</p>
       </div>
     </div>
+  )
+}
+
+function NotificationBell() {
+  const [count, setCount] = useState(0)
+
+  async function refresh() {
+    try {
+      const res = await notificationsApi.getUnreadCount()
+      setCount(res.count)
+    } catch {
+      // silently ignore
+    }
+  }
+
+  useEffect(() => {
+    refresh()
+    const id = setInterval(refresh, 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  async function handleClick() {
+    if (count === 0) return
+    try {
+      await notificationsApi.markAllRead()
+      setCount(0)
+    } catch {
+      // silently ignore
+    }
+  }
+
+  return (
+    <button
+      onClick={handleClick}
+      aria-label="Notifications"
+      className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-[#B71C1C] transition-colors"
+    >
+      <Bell className="w-5 h-5" />
+      {count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[#B71C1C] text-white text-[10px] font-bold leading-none">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </button>
   )
 }
 
@@ -169,6 +214,7 @@ export function PortalShell({ children, role }: { children: React.ReactNode; rol
           </div>
           <div className="flex items-center gap-2">
             <LocaleSwitcher variant="dark" />
+            <NotificationBell />
             <Link
               href="/"
               prefetch={false}

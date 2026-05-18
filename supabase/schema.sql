@@ -100,7 +100,7 @@ create table if not exists broadcasts (
 
 create table if not exists notifications (
   id             uuid primary key default gen_random_uuid(),
-  recipient_id   uuid not null references auth.users(id) on delete cascade,
+  recipient_id   uuid references auth.users(id) on delete cascade,  -- NULL = role-wide broadcast
   recipient_role text not null,
   message        text not null,
   read           boolean not null default false,

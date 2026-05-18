@@ -1,5 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server'
 import type { Complaint } from '@/lib/api/types'
+import { createNotification } from './notifications'
 
 const OPEN_STATUSES = ['received', 'assigned', 'in_progress']
 
@@ -59,6 +60,11 @@ export async function autoEscalateBreached(): Promise<number> {
       changed_by_role: 'system',
       note: 'Auto-escalated: SLA deadline breached',
     })
+
+    await createNotification(
+      'mla_admin',
+      `Ticket ${c.ticket_id} auto-escalated: SLA deadline breached.`,
+    )
   }
 
   return breached.length
