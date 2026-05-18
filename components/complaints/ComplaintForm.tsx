@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { CategorySelector } from './CategorySelector'
+import { GPSLocationField } from './GPSLocationField'
 import { MediaUploadField } from './MediaUploadField'
 import { VoiceRecordField } from './VoiceRecordField'
 import { TicketReceipt } from './TicketReceipt'
@@ -47,6 +48,9 @@ export function ComplaintForm() {
   const [category, setCategory] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [locationText, setLocationText] = useState('')
+  const [gpsLat, setGpsLat] = useState<number | null>(null)
+  const [gpsLng, setGpsLng] = useState<number | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const [voiceFile, setVoiceFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -69,6 +73,9 @@ export function ComplaintForm() {
         category,
         title,
         description,
+        location_text: locationText || undefined,
+        gps_lat: gpsLat ?? undefined,
+        gps_lng: gpsLng ?? undefined,
         language: 'en',
       })
       const allFiles = voiceFile ? [...files, voiceFile] : files
@@ -89,7 +96,8 @@ export function ComplaintForm() {
 
   function reset() {
     setName(''); setPhone(''); setDoorNo(''); setWard(''); setDepartment(''); setCategory('')
-    setTitle(''); setDescription(''); setFiles([]); setVoiceFile(null); setError(''); setResult(null)
+    setTitle(''); setDescription(''); setLocationText(''); setGpsLat(null)
+    setGpsLng(null); setFiles([]); setVoiceFile(null); setError(''); setResult(null)
   }
 
   if (result) return <TicketReceipt result={result} onReset={reset} />
@@ -169,10 +177,13 @@ export function ComplaintForm() {
               ))}
             </select>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500 bg-gray-50 border border-dashed border-gray-300 rounded-md px-3 py-2.5">
-            <span>GPS Location Pinning</span>
-            <span className="inline-flex items-center rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-800">Coming Soon</span>
-          </div>
+          <GPSLocationField
+            locationText={locationText}
+            gpsLat={gpsLat}
+            gpsLng={gpsLng}
+            onLocationTextChange={setLocationText}
+            onGpsCapture={(lat, lng) => { setGpsLat(lat); setGpsLng(lng) }}
+          />
         </div>
       </section>
 
