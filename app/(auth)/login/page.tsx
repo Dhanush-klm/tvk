@@ -39,7 +39,7 @@ export default function LoginPage() {
     <div className="flex flex-col items-center gap-6 w-full max-w-sm">
       <div className="text-center">
         <div className="flex justify-center mb-4">
-          <TVKLogo size="md" />
+          <TVKLogo size="md" variant="on-light" />
         </div>
         <div className="inline-block bg-[#B71C1C] text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mb-3">
           {t('staffOnly')}

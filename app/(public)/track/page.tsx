@@ -5,7 +5,8 @@ import { StatusBadge } from '@/components/shared/StatusBadge'
 import { trackComplaint } from '@/lib/services/complaints'
 import { getMediaSignedUrls } from '@/lib/services/uploads'
 import { MapPin, Calendar, Building2, Tag, AlertCircle, ImageIcon } from 'lucide-react'
-import { format, isPast } from 'date-fns'
+import { isPast } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 
 const DEPT_KEY: Record<string, string> = {
   health:      'health',
@@ -113,8 +114,8 @@ export default async function TrackPage({ searchParams }: Props) {
             }`}>
               <Calendar className="w-3.5 h-3.5" />
               {slaBreached
-                ? t('track.slaBreached', { date: format(new Date(complaint.sla_deadline), 'd MMM yyyy') })
-                : t('track.expectedResolution', { date: format(new Date(complaint.sla_deadline), 'd MMM yyyy') })
+                ? t('track.slaBreached', { date: formatIST(complaint.sla_deadline) })
+                : t('track.expectedResolution', { date: formatIST(complaint.sla_deadline) })
               }
             </div>
 
@@ -196,7 +197,7 @@ export default async function TrackPage({ searchParams }: Props) {
 
           {/* Submitted on */}
           <p className="text-center text-xs text-gray-400">
-            {t('track.submittedOn', { date: format(new Date(complaint.created_at), 'd MMM yyyy, h:mm a') })}
+            {t('track.submittedOn', { date: formatIST(complaint.created_at, true) })}
           </p>
         </div>
       )}

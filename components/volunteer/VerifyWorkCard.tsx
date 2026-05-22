@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { CheckCircle2, XCircle, Loader2, MapPin, Calendar } from 'lucide-react'
 import { complaintsApi } from '@/lib/api/complaints'
 import type { Complaint } from '@/lib/api/types'
-import { format } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 
 const DEPT_LABEL: Record<string, string> = {
   health: 'Health', eb: 'EB', pwd: 'PWD', metro: 'Metro', corporation: 'Corporation',
@@ -70,7 +70,7 @@ export function VerifyWorkCard({ ticket }: Props) {
           <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{ticket.ward}</span>
           <span className="flex items-center gap-1">
             <Calendar className="w-3 h-3" />
-            Resolved {ticket.resolved_at ? format(new Date(ticket.resolved_at), 'd MMM yyyy') : '—'}
+            Resolved {ticket.resolved_at ? formatIST(ticket.resolved_at) : '—'}
           </span>
         </div>
       </div>

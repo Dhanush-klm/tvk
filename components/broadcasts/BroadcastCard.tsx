@@ -17,10 +17,10 @@ interface Props {
 export function BroadcastCard({ broadcast }: Props) {
   const colorClass = CATEGORY_COLOR[broadcast.category] ?? 'bg-gray-100 text-gray-700'
   const sentDate = new Date(broadcast.sent_at).toLocaleDateString('en-IN', {
-    day: 'numeric', month: 'short', year: 'numeric',
+    timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric',
   })
   const sentTime = new Date(broadcast.sent_at).toLocaleTimeString('en-IN', {
-    hour: '2-digit', minute: '2-digit',
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit',
   })
 
   return (

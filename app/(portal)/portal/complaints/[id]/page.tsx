@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { format, isPast } from 'date-fns'
+import { isPast } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 import { ChevronLeft, MapPin, Phone, User, AlertTriangle, UserCheck } from 'lucide-react'
 import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaints'
 import { listOfficers } from '@/lib/services/officers'
@@ -84,19 +85,19 @@ export default async function ComplaintDetailPage({ params }: Props) {
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-0.5">Submitted</p>
-            <p className="font-medium text-gray-700">{format(new Date(complaint.created_at), 'd MMM yyyy, h:mm a')}</p>
+            <p className="font-medium text-gray-700">{formatIST(complaint.created_at, true)}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-0.5">SLA Deadline</p>
             <p className={`font-medium flex items-center gap-1 ${slaBreached ? 'text-red-600' : 'text-gray-700'}`}>
               {slaBreached && <AlertTriangle className="w-3.5 h-3.5" />}
-              {format(new Date(complaint.sla_deadline), 'd MMM yyyy')}
+              {formatIST(complaint.sla_deadline)}
             </p>
           </div>
           {complaint.resolved_at && (
             <div>
               <p className="text-xs text-gray-400 mb-0.5">Resolved</p>
-              <p className="font-medium text-gray-700">{format(new Date(complaint.resolved_at), 'd MMM yyyy')}</p>
+              <p className="font-medium text-gray-700">{formatIST(complaint.resolved_at)}</p>
             </div>
           )}
           {complaint.assigned_officer_name && (

@@ -46,7 +46,7 @@ export function TicketReceipt({ result, onReset }: Props) {
           {t('expectedResolution')}:{' '}
           <span className="font-semibold">
             {new Date(result.sla_deadline).toLocaleDateString('en-IN', {
-              day: 'numeric', month: 'long', year: 'numeric',
+              timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric',
             })}
           </span>
         </p>

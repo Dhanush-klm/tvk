@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Mic, ChevronDown, ChevronUp, Phone, MapPin, Calendar } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { format } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 import type { VoiceComplaint } from '@/lib/api/types'
 import { ConvertDrawer } from './ConvertDrawer'
 
@@ -76,7 +76,7 @@ export function VoiceComplaintQueue({ initialItems }: Props) {
                       )}
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
-                        {format(new Date(item.created_at), 'd MMM yyyy, h:mm a')}
+                        {formatIST(item.created_at, true)}
                       </span>
                     </div>
 

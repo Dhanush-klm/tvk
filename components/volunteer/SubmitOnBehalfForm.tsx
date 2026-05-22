@@ -68,7 +68,7 @@ export function SubmitOnBehalfForm({ volunteerName }: { volunteerName: string })
         <div className="flex gap-2 justify-center text-xs text-gray-500">
           <span className="capitalize bg-gray-100 px-2 py-1 rounded">{receipt.priority} priority</span>
           <span className="bg-gray-100 px-2 py-1 rounded">
-            SLA: {new Date(receipt.sla_deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+            SLA: {new Date(receipt.sla_deadline).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })}
           </span>
         </div>
         <button

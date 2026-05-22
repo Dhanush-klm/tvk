@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { format, isPast } from 'date-fns'
+import { isPast } from 'date-fns'
+import { formatIST } from '@/lib/utils'
 import { ChevronLeft, MapPin, Phone, User, AlertTriangle, Clock } from 'lucide-react'
 import { getCurrentUser } from '@/lib/services/auth'
 import { getComplaintByTicketId, trackComplaint } from '@/lib/services/complaints'
@@ -71,7 +72,7 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
         {slaBreached && (
           <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4 text-sm text-red-700">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            SLA deadline was {format(new Date(complaint.sla_deadline), 'd MMM yyyy')} — this ticket is overdue
+            SLA deadline was {formatIST(complaint.sla_deadline)} — this ticket is overdue
           </div>
         )}
 
@@ -90,19 +91,19 @@ export default async function OfficerTicketDetailPage({ params }: Props) {
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-0.5">Submitted</p>
-            <p className="font-medium text-gray-700">{format(new Date(complaint.created_at), 'd MMM yyyy')}</p>
+            <p className="font-medium text-gray-700">{formatIST(complaint.created_at)}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-0.5">SLA Deadline</p>
             <p className={`font-medium flex items-center gap-1 ${slaBreached ? 'text-red-600' : 'text-gray-700'}`}>
               {slaBreached && <Clock className="w-3.5 h-3.5" />}
-              {format(new Date(complaint.sla_deadline), 'd MMM yyyy')}
+              {formatIST(complaint.sla_deadline)}
             </p>
           </div>
           {complaint.resolved_at && (
             <div>
               <p className="text-xs text-gray-400 mb-0.5">Resolved</p>
-              <p className="font-medium text-gray-700">{format(new Date(complaint.resolved_at), 'd MMM yyyy')}</p>
+              <p className="font-medium text-gray-700">{formatIST(complaint.resolved_at)}</p>
             </div>
           )}
           {complaint.assigned_officer_name && (

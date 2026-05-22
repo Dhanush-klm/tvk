@@ -20,10 +20,10 @@ async function BroadcastItem({ broadcast }: { broadcast: Broadcast }) {
   const isEmergency = broadcast.category === 'Emergency'
 
   const sentDate = new Date(broadcast.sent_at).toLocaleDateString('en-IN', {
-    day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric',
   })
   const sentTime = new Date(broadcast.sent_at).toLocaleTimeString('en-IN', {
-    hour: '2-digit', minute: '2-digit',
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit',
   })
 
   return (

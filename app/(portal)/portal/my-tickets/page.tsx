@@ -104,7 +104,7 @@ export default async function MyTicketsPage() {
                   <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{c.ward}</span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    SLA: {new Date(c.sla_deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    SLA: {new Date(c.sla_deadline).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })}
                   </span>
                 </div>
               </Link>
