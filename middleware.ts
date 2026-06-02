@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 const PUBLIC_PATHS = ['/', '/track', '/transparency', '/announcements', '/login']
-const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/_next/', '/favicon']
+const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/api/webhooks/', '/_next/', '/favicon']
 
 function isPublic(pathname: string) {
   if (PUBLIC_PATHS.includes(pathname)) return true
