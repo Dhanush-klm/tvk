@@ -35,9 +35,11 @@ export async function POST(req: NextRequest) {
   }
 
   console.log('[WA webhook] handling message from:', message.from, 'text:', message.text)
-  handleInboundMessage(message.from, message.text).catch((err) =>
-    console.error('[WA webhook] handleInboundMessage error:', err),
-  )
+  try {
+    await handleInboundMessage(message.from, message.text)
+  } catch (err) {
+    console.error('[WA webhook] handleInboundMessage error:', err)
+  }
 
   return NextResponse.json({ status: 'ok' })
 }
