@@ -19,13 +19,25 @@ export function GET(req: NextRequest) {
 // Meta POSTs every incoming message here
 export async function POST(req: NextRequest) {
   const body = await req.json()
-  const message = parseInboundMessage(body)
+  console.log('[WA webhook] raw body:', JSON.stringify(body))
 
-  // Respond to Meta immediately — they require a fast 200
-  // Handle the message async so we don't timeout
-  if (message?.type === 'text') {
-    handleInboundMessage(message.from, message.text).catch(() => null)
+  const message = parseInboundMessage(body)
+  console.log('[WA webhook] parsed message:', JSON.stringify(message))
+
+  if (!message) {
+    console.log('[WA webhook] no message parsed — could be a status update, ignoring')
+    return NextResponse.json({ status: 'ok' })
   }
+
+  if (message.type !== 'text') {
+    console.log('[WA webhook] non-text message type:', message.type, '— ignoring')
+    return NextResponse.json({ status: 'ok' })
+  }
+
+  console.log('[WA webhook] handling message from:', message.from, 'text:', message.text)
+  handleInboundMessage(message.from, message.text).catch((err) =>
+    console.error('[WA webhook] handleInboundMessage error:', err),
+  )
 
   return NextResponse.json({ status: 'ok' })
 }
