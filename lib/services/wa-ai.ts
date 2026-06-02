@@ -11,12 +11,13 @@ Departments and their exact category names:
 - corporation: "Garbage collection", "Sewage overflow", "Stray dogs", "Mosquito issues", "Park maintenance", "Encroachments"
 `
 
-export interface MessageExtraction {
-  ward: string | null
-  description: string | null
-  name: string | null
-  isValidInput: boolean
-  detectedLanguage: 'ta' | 'en'
+export type DetectedLanguage = 'ta' | 'en'
+
+export interface FieldExtraction {
+  value: string | null        // extracted value, null if not found
+  isValid: boolean            // is the message a valid answer for this field?
+  isNewComplaint: boolean     // user wants to start a fresh complaint
+  detectedLanguage: DetectedLanguage
 }
 
 export interface ComplaintClassification {
@@ -25,25 +26,42 @@ export interface ComplaintClassification {
   summary: string
 }
 
-// Extract ward, description, name from any free-form message (Tamil/English/mixed)
-export async function extractFromMessage(text: string): Promise<MessageExtraction> {
+// Extract a specific field from a user message
+export async function extractField(
+  field: 'name' | 'ward' | 'description' | 'door_no',
+  text: string,
+): Promise<FieldExtraction> {
+  const instructions: Record<string, string> = {
+    name: `Extract the person's name. Accept any name format. Return the name as-is.`,
+    ward: `Extract the ward or area name. Accept ANY format:
+      - Numbers: "12", "Ward 12", "12th ward"
+      - Area names: "Porur", "Maduravoyal", "Porur ward", "Anna Nagar"
+      - Tamil: "வார்டு 12", "பொரூர்"
+      Return it as provided by the user — do NOT convert area names to "Ward X".
+      Only return null if no ward or area is mentioned at all.`,
+    description: `Extract the complaint description. Must be at least a few words describing an actual civic issue.
+      Return null if the message is too vague (like just "yes" or "ok") or not a complaint.`,
+    door_no: `Extract a door number, house number, or address.
+      If user says "skip", "no", "none", "இல்லை" — return "skip".
+      Return null only if no address-related content found.`,
+  }
+
   const res = await openai.chat.completions.create({
     model: 'gpt-4o-mini',
     response_format: { type: 'json_object' },
     messages: [
       {
         role: 'system',
-        content: `You help a civic grievance platform in Tamil Nadu understand citizen WhatsApp messages.
-Understand Tamil, English, and Tamil-English code-mixed messages.
+        content: `You process WhatsApp messages for a Tamil Nadu civic grievance platform.
+Understand Tamil, English, and Tamil-English mixed messages.
 
-Extract:
-- ward: looks like "Ward 12", "12th ward", "வார்டு 12", a number, or an area name like "Maduravoyal". Normalize to "Ward X" format.
-- description: the actual complaint or issue they are reporting.
-- name: the person's name if they mention it.
-- isValidInput: false only if the message is completely meaningless gibberish.
-- detectedLanguage: "ta" if message is mostly Tamil, "en" if mostly English.
+Task: ${instructions[field]}
 
-Return JSON: { "ward": string|null, "description": string|null, "name": string|null, "isValidInput": boolean, "detectedLanguage": "ta"|"en" }`,
+Also detect:
+- isNewComplaint: true if user says they want to file a NEW or DIFFERENT complaint (e.g. "I have another issue", "new complaint", "வேறு புகார்")
+- detectedLanguage: "ta" if mostly Tamil, "en" if mostly English
+
+Return JSON: { "value": string|null, "isValid": boolean, "isNewComplaint": boolean, "detectedLanguage": "ta"|"en" }`,
       },
       { role: 'user', content: text },
     ],
@@ -51,7 +69,7 @@ Return JSON: { "ward": string|null, "description": string|null, "name": string|n
   return JSON.parse(res.choices[0].message.content!)
 }
 
-// Classify a complaint description into department + category
+// Classify complaint into department + category after description is collected
 export async function classifyComplaint(description: string): Promise<ComplaintClassification> {
   const res = await openai.chat.completions.create({
     model: 'gpt-4o-mini',
@@ -59,47 +77,15 @@ export async function classifyComplaint(description: string): Promise<ComplaintC
     messages: [
       {
         role: 'system',
-        content: `You classify civic complaints for a Tamil Nadu grievance platform.
+        content: `Classify this Tamil Nadu civic complaint.
 ${DEPARTMENTS_CONTEXT}
-Pick the closest department and category. Summary should be 1–2 sentences in English.
-Return JSON: { "department": "health|eb|pwd|metro|corporation", "category": "exact category from list", "summary": "brief English summary" }`,
+Pick the closest match. Summary = 1 sentence in English.
+Return JSON: { "department": "health|eb|pwd|metro|corporation", "category": "exact category name", "summary": "1 sentence summary" }`,
       },
       { role: 'user', content: description },
     ],
   })
   return JSON.parse(res.choices[0].message.content!)
-}
-
-// Generate a natural bot reply based on what info is still needed
-export async function generateBotReply(opts: {
-  language: 'ta' | 'en'
-  missingFields: string[]
-  draft: { ward?: string; description?: string }
-  isInvalid?: boolean
-}): Promise<string> {
-  const { language, missingFields, draft, isInvalid } = opts
-
-  const res = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages: [
-      {
-        role: 'system',
-        content: `You are the TVK Makkal Sevai WhatsApp bot, a civic grievance assistant for Tamil Nadu citizens.
-Respond in ${language === 'ta' ? 'Tamil' : 'English'}. Be friendly, concise, and clear.
-Do not use markdown, asterisks, or formatting. Plain text only.`,
-      },
-      {
-        role: 'user',
-        content: isInvalid
-          ? `The citizen sent an unclear message. Ask them to describe their complaint simply.`
-          : `We still need: ${missingFields.join(', ')}.
-${draft.ward ? `Ward: ${draft.ward}` : ''}
-${draft.description ? `Complaint: ${draft.description}` : ''}
-Ask for only the missing information in one short message.`,
-      },
-    ],
-  })
-  return res.choices[0].message.content!.trim()
 }
 
 // Transcribe WhatsApp voice note using Whisper
