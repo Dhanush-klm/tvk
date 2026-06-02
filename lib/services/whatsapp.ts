@@ -51,7 +51,8 @@ export interface InboundMessage {
   text: string | null
   type: string
   messageId: string
-  mediaId: string | null   // audio, image, video
+  mediaId: string | null                                    // audio, image, video
+  location: { latitude: number; longitude: number } | null // WhatsApp location pin
 }
 
 export function parseInboundMessage(body: unknown): InboundMessage | null {
@@ -64,6 +65,9 @@ export function parseInboundMessage(body: unknown): InboundMessage | null {
       type: msg.type,
       messageId: msg.id,
       mediaId: msg.audio?.id ?? msg.image?.id ?? msg.video?.id ?? null,
+      location: msg.location
+        ? { latitude: msg.location.latitude, longitude: msg.location.longitude }
+        : null,
     }
   } catch {
     return null

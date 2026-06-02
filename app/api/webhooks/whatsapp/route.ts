@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Handle text and audio messages
-  const supported = ['text', 'audio', 'image']
+  const supported = ['text', 'audio', 'image', 'location']
   if (!supported.includes(message.type)) {
     console.log('[WA webhook] unsupported type:', message.type)
     return NextResponse.json({ status: 'ok' })
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
   console.log('[WA webhook] handling from:', message.from, 'type:', message.type)
   try {
-    await handleInboundMessage(message.from, message.text, message.type, message.mediaId)
+    await handleInboundMessage(message.from, message.text, message.type, message.mediaId, message.location)
   } catch (err) {
     console.error('[WA webhook] error:', err)
   }
