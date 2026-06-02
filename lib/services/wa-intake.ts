@@ -174,12 +174,20 @@ async function uploadPhotoToStorage(mediaId: string, phone: string): Promise<str
   try {
     const { buffer, mimeType } = await downloadMedia(mediaId)
     const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg'
-    const path = `wa-temp/${phone}/${Date.now()}.${ext}`
+    const path = `wa-temp/${phone.replace(/\+/g, '')}/${Date.now()}.${ext}`
+
+    // Convert Buffer → Blob (Supabase storage requires Blob, not Node Buffer)
+    const blob = new Blob([new Uint8Array(buffer)], { type: mimeType })
+
     const supabase = createServerClient()
     const { error } = await supabase.storage
       .from('complaint-media')
-      .upload(path, buffer, { contentType: mimeType, upsert: true })
-    if (error) throw error
+      .upload(path, blob, { contentType: mimeType })
+
+    if (error) {
+      console.error('[wa-intake] storage upload error:', error.message, error)
+      throw error
+    }
     console.log('[wa-intake] photo uploaded to:', path)
     return path
   } catch (err) {
@@ -215,7 +223,6 @@ export async function handleInboundMessage(
   }
 
   const conv = await getConversation(from)
-  const lang = conv.draft.language ?? 'en'
   console.log('[wa-intake] state:', conv.state, 'draft keys:', Object.keys(conv.draft))
 
   // Handle WhatsApp location pin — accepted in collecting_location state or any state

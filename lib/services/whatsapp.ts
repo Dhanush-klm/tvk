@@ -35,10 +35,9 @@ export async function downloadMedia(mediaId: string): Promise<{ buffer: Buffer; 
   const { url, mime_type } = await metaRes.json()
 
   // Step 2: download the actual file (URL expires quickly)
-  const fileRes = await fetch(url, {
-    headers: { Authorization: `Bearer ${TOKEN()}` },
-  })
-  if (!fileRes.ok) throw new Error(`Failed to download media from: ${url}`)
+  // Meta CDN may redirect — follow without Authorization header on redirect
+  const fileRes = await fetch(url, { redirect: 'follow' })
+  if (!fileRes.ok) throw new Error(`Failed to download media: ${fileRes.status} from ${url}`)
 
   const buffer = Buffer.from(await fileRes.arrayBuffer())
   return { buffer, mimeType: mime_type ?? 'audio/ogg' }
