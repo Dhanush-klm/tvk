@@ -29,5 +29,9 @@
   ],
   "images": {
     "binding": "IMAGES"
+  },
+  // Enables Workers Logs in the Cloudflare dashboard (Observability tab).
+  "observability": {
+    "enabled": true
   }
 }
