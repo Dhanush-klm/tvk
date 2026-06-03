@@ -208,6 +208,7 @@ Legend: ✅ built | 🔜 planned
 
 ```
 middleware.ts                               ✅ Supabase Auth — protects /portal/*, role-based routing, public routes open
+custom-worker.ts                            ✅ Cloudflare Worker entry — OpenNext fetch + scheduled() cron handler (SLA escalation)
 
 app/
   layout.tsx                                ✅ Root layout — Geist fonts (no auth provider needed)
@@ -322,7 +323,7 @@ components/
 
 lib/
   api/
-    client.ts                               ✅ fetchApi() — server uses VERCEL_URL fallback
+    client.ts                               ✅ fetchApi() — server uses NEXT_PUBLIC_APP_URL (wrangler.jsonc var)
     errors.ts                               ✅ ApiError class
     route-helpers.ts                        ✅ apiError() for route handlers
     types.ts                                ✅ All shared types

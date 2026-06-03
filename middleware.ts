@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 const PUBLIC_PATHS = ['/', '/track', '/transparency', '/announcements', '/login']
-const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/_next/', '/favicon']
+// Note: /api/cron/ is public at the middleware layer — the cron route enforces
+// its own auth via the CRON_SECRET bearer token (cron calls carry no session cookie).
+const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/api/cron/', '/_next/', '/favicon']
 
 function isPublic(pathname: string) {
   if (PUBLIC_PATHS.includes(pathname)) return true

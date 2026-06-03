@@ -56,7 +56,7 @@ Citizens submit complaints publicly (no login). System auto-generates a ticket I
 - Voice recorded as `audio/webm` via MediaRecorder API — no external package
 - GPS uses `enableHighAccuracy: false` + 300s timeout for faster mobile fix
 - Files upload **directly to Supabase Storage** via signed URL — never through the server
-- `PublicStats` fetches directly from service (not via HTTP) to avoid VERCEL_URL dependency
+- `PublicStats` fetches directly from service (not via HTTP) to avoid a base-URL dependency (NEXT_PUBLIC_APP_URL)
 - DB trigger `record_initial_status()` auto-inserts first status_history row on insert
 
 ## API Endpoints
