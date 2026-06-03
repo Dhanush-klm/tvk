@@ -15,7 +15,7 @@
   "vars": {
     // Base URL for server-side fetchApi() calls (lib/api/client.ts).
     // Replaces Vercel's VERCEL_URL. Update when a custom domain is attached.
-    "NEXT_PUBLIC_APP_URL": "https://tvk-makkal-sevai.tvk-makkal-sevai.workers.dev"
+    "NEXT_PUBLIC_APP_URL": "https://tvk-makkal-sevai.maduravoyal.workers.dev"
   },
   "assets": {
     "directory": ".open-next/assets",
