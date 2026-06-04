@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "custom-worker.ts",
+  "name": "tvk-makkal-sevai",
+  "compatibility_date": "2024-12-30",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "triggers": {
+    // SLA escalation schedule (UTC) — same times as the former Vercel cron:
+    // 18:30 / 04:30 / 06:30 UTC = 00:00 / 10:00 / 12:00 IST
+    "crons": ["30 18 * * *", "30 4 * * *", "30 6 * * *"]
+  },
+  "vars": {
+    // Base URL for server-side fetchApi() calls (lib/api/client.ts).
+    // Replaces Vercel's VERCEL_URL. Update when a custom domain is attached.
+    "NEXT_PUBLIC_APP_URL": "https://tvk-makkal-sevai.maduravoyal.workers.dev"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "tvk-makkal-sevai"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Enables Workers Logs in the Cloudflare dashboard (Observability tab).
+  "observability": {
+    "enabled": true
+  }
+}

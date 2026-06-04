@@ -37,6 +37,8 @@ publicly by ticket ID — no account needed.
 | Charts    | Recharts                                |
 | Dates     | date-fns                                |
 | i18n      | next-intl (Tamil + English)             |
+| WhatsApp  | Meta WhatsApp Cloud API (Graph API) — no BSP |
+| AI        | Vercel AI Gateway + AI SDK (`claude-sonnet-4-6`) — WhatsApp intake classification |
 
 ```bash
 npm run dev        # localhost:3000
@@ -171,6 +173,7 @@ npm run lint
 | `analytics.ts`    | `api.analytics.*`                                              |
 | `notifications.ts`| `api.notifications.*`                                         |
 | `uploads.ts`      | `api.uploads.getSignedUrl()`                                   |
+| `whatsapp.ts`     | `api.whatsapp.outbound()`, `.retry()` — admin send visibility |
 
 ---
 
@@ -208,6 +211,7 @@ Legend: ✅ built | 🔜 planned
 
 ```
 middleware.ts                               ✅ Supabase Auth — protects /portal/*, role-based routing, public routes open
+custom-worker.ts                            ✅ Cloudflare Worker entry — OpenNext fetch + scheduled() cron handler (SLA escalation)
 
 app/
   layout.tsx                                ✅ Root layout — Geist fonts (no auth provider needed)
@@ -255,6 +259,8 @@ app/
     volunteers/route.ts                     🔜 List + create volunteers
     broadcasts/route.ts                     🔜 List + send broadcasts
     analytics/route.ts                      🔜 Dashboard metrics
+    whatsapp/webhook/route.ts               🔜 No auth — Meta inbound (GET verify + POST messages), signature-validated
+    whatsapp/outbound/route.ts              🔜 Admin: failed sends list + retry
 
 components/
   layout/
@@ -305,6 +311,9 @@ components/
     SurveyForm.tsx                          🔜
     WorkVerificationForm.tsx                🔜
 
+  whatsapp/
+    OutboundStatusPanel.tsx                 🔜 Admin: WhatsApp delivery status + failed-send retry
+
   public/
     PublicStats.tsx                         ✅ Live counts from DB
     TicketSearchForm.tsx                    ✅ Ticket ID search input
@@ -322,7 +331,7 @@ components/
 
 lib/
   api/
-    client.ts                               ✅ fetchApi() — server uses VERCEL_URL fallback
+    client.ts                               ✅ fetchApi() — server uses NEXT_PUBLIC_APP_URL (wrangler.jsonc var)
     errors.ts                               ✅ ApiError class
     route-helpers.ts                        ✅ apiError() for route handlers
     types.ts                                ✅ All shared types
@@ -335,6 +344,7 @@ lib/
     broadcasts.ts                           🔜
     analytics.ts                            🔜
     notifications.ts                        🔜
+    whatsapp.ts                             🔜 outbound(), retry() — admin send visibility
 
   services/
     complaints.ts                           ✅ submitComplaint, trackComplaint, getPublicStats, listComplaints, getComplaintByTicketId, assignOfficer, updateStatus
@@ -347,6 +357,9 @@ lib/
     broadcasts.ts                           🔜
     analytics.ts                            🔜
     notifications.ts                        🔜
+    whatsapp.ts                             🔜 ONLY place Meta Graph API is called — verifyWebhook, validateSignature, parseInboundMessage, downloadMedia, sendText, sendTemplate
+    wa-intake.ts                            🔜 Conversation state machine → reuses submitComplaint() (source='whatsapp')
+    wa-ai.ts                                🔜 Classify dept/category/priority/summary + dedupe via AI Gateway
 
   supabase/
     server.ts                               ✅ createServerClient() — service role key | createSessionClient() — cookie-based session reads
@@ -360,6 +373,7 @@ lib/
 
 supabase/
   schema.sql                                ✅ Full DB schema with trigger
+                                            🔜 + complaints.source/sender_phone_hash/wa_message_id, wa_conversations, wa_outbound
 ```
 
 ---
@@ -437,10 +451,27 @@ MLA office can override priority from the dashboard (planned).
 
 ---
 
+## WhatsApp Intake (in active development — TVK-1)
+
+WhatsApp is a **second intake channel** into the same grievance platform — not a separate product:
+
+```
+WhatsApp Cloud API → webhook → normalize → AI classify → submitComplaint() (source='whatsapp') → admin queue → status updates back
+```
+
+- Official **Meta WhatsApp Cloud API** directly — no BSP (WATI/AiSensy/Gupshup/Twilio).
+- A WhatsApp grievance reuses the exact web-form path: `submitComplaint()`, `generateTicketId()`, `derivePriority()`, `computeSlaDeadline()`. Only provenance differs (`source`, `sender_phone_hash`, `wa_message_id`).
+- Bot stays minimal — collect text + optional photo/location + ward + name, reply with ticket ID. **Not** a general chatbot.
+- Outbound is **utility only** (received / assigned / resolved / more-info / admin reminders). No political or campaign broadcasts from this infra.
+- 24h customer-service window: free-form replies in-window, pre-approved **templates** out-of-window.
+- Never store raw phone numbers on `complaints` — only the HMAC `sender_phone_hash`. Raw number lives on `wa_conversations` solely for in-window replies.
+- Full plan + phasing: Linear **TVK-1**.
+
+---
+
 ## Out of Scope (Phase 2)
 
-- WhatsApp integration
-- AI chatbot intake
+- AI chatbot intake (general-purpose conversational bot — WhatsApp AI is classification-only, behind the scenes)
 - Emergency Mode
 - SMS notifications
 - Voice-assisted filing

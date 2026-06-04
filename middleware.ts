@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 const PUBLIC_PATHS = ['/', '/track', '/transparency', '/announcements', '/login']
-const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/api/webhooks/', '/_next/', '/favicon']
+// /api/cron/ is public at middleware — the route enforces its own auth via CRON_SECRET bearer token.
+// /api/webhooks/ is public — WhatsApp webhook calls carry no session cookie.
+const PUBLIC_PREFIXES = ['/api/public/', '/api/stt', '/api/auth/', '/api/cron/', '/api/webhooks/', '/_next/', '/favicon']
 
 function isPublic(pathname: string) {
   if (PUBLIC_PATHS.includes(pathname)) return true
